@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<title>AGRIGRAM AI — Connected Agriculture, AP &amp; TS Portals, Live Weather &amp; AI Crop Bot</title>
+<style>
+:root{
+  --bg:#ffffff;--surface:#ffffff;--surface-soft:#f6fbf8;--line:#dcebe2;
+  --text:#0d261a;--muted:#4d6b5b;--green:#15803d;--green-dark:#0f5132;
+  --lime:#16a34a;--gold:#b45309;--red:#dc2626;--cyan:#0e7490;
+  --shadow:0 10px 30px rgba(13,38,26,.07);
+  --glow:0 0 0 1px rgba(22,163,74,.28), 0 16px 34px rgba(15,81,50,.11);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 85% -6%,rgba(22,163,74,.06) 0,transparent 45%),
+    radial-gradient(ellipse at 8% 92%,rgba(34,197,94,.05) 0,transparent 45%),
+    var(--bg);
+  color:var(--text);
+  font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:var(--green)}
+
+/* CUSTOM SCROLLBAR */
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#f3f8f5}
+::-webkit-scrollbar-thumb{background:#b8d7c4;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:#82bd9a}
+
+/* SUBTLE FLOATING AMBIENT MOTES ON WHITE */
+.ambient-field{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.mote{
+  position:absolute;bottom:-20px;border-radius:50%;
+  background:radial-gradient(circle,rgba(22,163,74,.28) 0%,rgba(22,163,74,0) 70%);
+  opacity:0;animation:floatMote linear infinite;
+}
+.mote:nth-child(1){left:12%;width:8px;height:8px;animation-duration:15s;animation-delay:0s}
+.mote:nth-child(2){left:28%;width:10px;height:10px;animation-duration:19s;animation-delay:3s}
+.mote:nth-child(3){left:46%;width:7px;height:7px;animation-duration:14s;animation-delay:6s}
+.mote:nth-child(4){left:64%;width:11px;height:11px;animation-duration:21s;animation-delay:2s}
+.mote:nth-child(5){left:79%;width:8px;height:8px;animation-duration:16s;animation-delay:5s}
+.mote:nth-child(6){left:91%;width:9px;height:9px;animation-duration:18s;animation-delay:1s}
+@keyframes floatMote{
+  0%{transform:translate3d(0,0,0) scale(.6);opacity:0}
+  15%{opacity:.55}
+  80%{opacity:.35}
+  100%{transform:translate3d(28px,-105vh,0) scale(1.1);opacity:0}
+}
+
+/* GPU-ONLY ZERO-LAG SVG & UI ANIMATIONS */
+.anim-bob,.anim-sway,.anim-sway-d,.anim-pulse,.anim-rise,.anim-drip,.anim-chug,.anim-spin-soft{
+  transform-box:fill-box;transform-origin:center;
+}
+.anim-bob{animation:bobY 3.1s ease-in-out infinite}
+.anim-sway{transform-origin:bottom center;animation:swayCrop 3.5s ease-in-out infinite}
+.anim-sway-d{transform-origin:bottom center;animation:swayCrop 4.1s ease-in-out .6s infinite}
+.anim-pulse{animation:softPulse 2.6s ease-in-out infinite}
+.anim-rise{animation:riseSpark 3.2s ease-in-out infinite}
+.anim-drip{animation:fallDrop 2.1s ease-in infinite}
+.anim-chug{animation:chugBounce 1.1s ease-in-out infinite}
+.anim-spin-soft{animation:rotorPulse .85s ease-in-out infinite}
+
+@keyframes bobY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes swayCrop{0%,100%{transform:rotate(-3.6deg)}50%{transform:rotate(3.6deg)}}
+@keyframes softPulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes riseSpark{0%{opacity:0;transform:translateY(8px) scale(.8)}45%{opacity:.95}100%{opacity:0;transform:translateY(-16px) scale(1.1)}}
+@keyframes fallDrop{0%{opacity:0;transform:translateY(-6px)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@keyframes chugBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+@keyframes rotorPulse{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.6);opacity:.45}}
+
+/* LIVE PULSE DOT */
+.live-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:#16a34a;margin-right:3px;position:relative;vertical-align:middle;
+}
+.live-dot::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:1.5px solid #16a34a;animation:pingRing 1.8s ease-out infinite;
+}
+@keyframes pingRing{0%{transform:scale(.7);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+
+.app{display:grid;grid-template-columns:254px 1fr;min-height:100vh;position:relative;z-index:1}
+.side{
+  background:#f8fcfa;border-right:1px solid var(--line);padding:20px 14px;
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px}
+.logo{
+  width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(145deg,#22c55e,#15803d);
+  display:grid;place-items:center;color:#ffffff;font-size:22px;font-weight:900;
+  box-shadow:0 8px 20px rgba(22,163,74,.25);
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.brand:hover .logo{transform:rotate(-8deg) scale(1.07)}
+.brand b{font-size:17px;letter-spacing:.4px;color:var(--text)}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.4px}
+.navlabel{font-size:10px;color:#6c8b79;letter-spacing:1.6px;padding:10px 12px 6px;font-weight:700}
+.nav{flex:1;overflow-y:auto}
+.nav button{
+  width:100%;border:0;background:transparent;color:#3d5c4c;text-align:left;
+  padding:10px 12px;border-radius:12px;margin:2px 0;display:flex;gap:10px;align-items:center;
+  transition:background .18s ease,color .18s ease,transform .18s ease;font-size:13.8px;font-weight:600;position:relative;
+}
+.nav button.active,.nav button:hover{background:#e6f6ec;color:var(--green-dark);transform:translateX(4px)}
+.nav button.active::before{
+  content:"";position:absolute;left:0;top:22%;height:56%;width:3.5px;
+  border-radius:0 4px 4px 0;background:#16a34a;
+}
+.nav .ico{width:20px;text-align:center;transition:transform .2s}
+.nav button:hover .ico{transform:scale(1.18)}
+.sidefoot{
+  border:1px solid var(--line);background:#ffffff;
+  border-radius:14px;padding:12px;color:var(--muted);font-size:11.5px;margin-top:10px;
+  box-shadow:0 4px 14px rgba(13,38,26,.04);
+}
+.sidefoot b{color:var(--green-dark);display:block;margin-bottom:3px}
+
+.main{min-width:0;padding:18px clamp(16px,3vw,38px) 64px;max-width:1600px;width:100%;margin:auto;background:transparent}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.crumb{color:var(--muted);font-size:12.5px;letter-spacing:.4px;font-weight:600}
+.topright{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.role,.langsel{
+  background:#ffffff;color:var(--green-dark);border:1px solid #cde2d5;
+  border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600;outline:none;transition:border-color .18s;
+}
+.role:hover,.langsel:hover{border-color:#16a34a}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,#22c55e,#15803d);
+  display:grid;place-items:center;font-weight:800;color:#ffffff;
+  box-shadow:0 4px 12px rgba(22,163,74,.25);
+}
+
+/* LIVE SCROLLING MSP & MANDI TICKER (CRISP WHITE-MINT) */
+.ticker-bar{
+  overflow:hidden;border:1px solid #d7eadf;border-radius:12px;
+  background:#f4fbf6;padding:9px 0;margin-bottom:18px;position:relative;
+}
+.ticker-bar::before,.ticker-bar::after{
+  content:"";position:absolute;top:0;bottom:0;width:36px;z-index:2;pointer-events:none;
+}
+.ticker-bar::before{left:0;background:linear-gradient(90deg,#f4fbf6,transparent)}
+.ticker-bar::after{right:0;background:linear-gradient(270deg,#f4fbf6,transparent)}
+.ticker-track{display:flex;gap:28px;width:max-content;animation:marqueeScroll 36s linear infinite}
+.ticker-bar:hover .ticker-track{animation-play-state:paused}
+.tick-item{display:inline-flex;align-items:center;gap:7px;font-size:12.4px;white-space:nowrap;color:#274a37}
+.tick-item b{color:#15803d}
+@keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* PAGE TRANSITIONS & STAGGERED CARD REVEAL */
+.page{display:none}
+.page.show{display:block;animation:pageIn .3s cubic-bezier(.22,1,.36,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.page.show .card{animation:cardRise .4s cubic-bezier(.22,1,.36,1) both}
+.page.show .card:nth-child(2){animation-delay:.04s}
+.page.show .card:nth-child(3){animation-delay:.08s}
+.page.show .card:nth-child(4){animation-delay:.12s}
+.page.show .card:nth-child(5){animation-delay:.16s}
+.page.show .card:nth-child(6){animation-delay:.20s}
+@keyframes cardRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+h1{font-size:clamp(25px,3.6vw,39px);line-height:1.12;margin:6px 0 9px;letter-spacing:-.8px;color:#0a2618}
+h2{font-size:20px;margin:0 0 6px;color:#0d2b1c}
+h3{font-size:16px;margin:0 0 6px;color:#0f2e1e}
+.sub{color:var(--muted);margin:0 0 18px}
+.eyebrow{color:#15803d;font-size:11px;letter-spacing:1.7px;font-weight:800;text-transform:uppercase}
+
+/* HERO BANNER ON CRISP WHITE */
+.hero{
+  border:1px solid #c6e6d3;border-radius:24px;padding:28px;position:relative;overflow:hidden;
+  background:linear-gradient(125deg,#ffffff 0%,#f2fbf5 55%,#e5f7ec 100%);
+  box-shadow:0 16px 40px rgba(15,81,50,.08);
+  margin-bottom:22px;display:grid;grid-template-columns:1.22fr .88fr;gap:22px;align-items:center;
+}
+.hero::before{
+  content:"";position:absolute;top:-50%;left:-20%;width:60%;height:200%;
+  background:radial-gradient(circle,rgba(34,197,94,.11),transparent 65%);
+  animation:heroAmbient 9s ease-in-out infinite;pointer-events:none;
+}
+@keyframes heroAmbient{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(18%,6%,0)}}
+.hero p{color:#355745;max-width:580px;margin:10px 0 18px}
+.hero .actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.hero-art-wrap{display:flex;justify-content:center;align-items:center;position:relative;z-index:1}
+.hero-art-stage{
+  width:100%;max-width:400px;border-radius:20px;
+  background:#ffffff;border:1px solid #c2e3cf;padding:8px;
+  box-shadow:0 18px 38px rgba(13,38,26,.14);
+  transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .3s;
+}
+.hero-art-stage:hover{transform:translateY(-4px) scale(1.02);border-color:#16a34a}
+.hero-art-stage svg{width:100%;height:auto;display:block;border-radius:14px}
+
+/* BUTTONS WITH SHIMMER SWEEP */
+.btn{
+  border:0;border-radius:11px;padding:9px 15px;font-weight:700;
+  background:linear-gradient(135deg,#16a34a,#15803d);color:#ffffff;
+  transition:transform .18s cubic-bezier(.22,1,.36,1),filter .18s ease,box-shadow .2s ease;
+  display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13.5px;
+  position:relative;overflow:hidden;
+}
+.btn::after{
+  content:"";position:absolute;top:0;left:-120%;width:70%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);
+  transform:skewX(-22deg);transition:left .55s ease;pointer-events:none;
+}
+.btn:hover::after{left:140%}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.04);box-shadow:0 10px 22px rgba(22,163,74,.26)}
+.btn:active{transform:scale(.96)}
+.btn.secondary{background:#e8f6ed;color:#0f5132;border:1px solid #b5e0c5}
+.btn.secondary:hover{background:#dcf2e4;box-shadow:0 6px 16px rgba(15,81,50,.1)}
+.btn.ghost{background:#ffffff;color:#15803d;border:1px solid #cde2d5}
+.btn.ghost:hover{background:#f2fbf5;border-color:#16a34a}
+.btn.google{background:#eefaf8;color:#0f6b64;border:1px solid #a9e1da;font-size:12px;padding:7px 10px}
+.btn.google:hover{background:#def5f2}
+.btn.ap{background:#ecfdf3;color:#0f5132;border:1px solid #86efac;font-size:12.5px;padding:8px 12px}
+.btn.ap:hover{background:#dcfce7}
+.btn.ts{background:#f5f0ff;color:#5b21b6;border:1px solid #d8b4fe;font-size:12.5px;padding:8px 12px}
+.btn.ts:hover{background:#ede4ff}
+
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 20px}
+.card{
+  background:#ffffff;border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;
+  box-shadow:var(--shadow);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),border-color .22s ease,box-shadow .24s ease;
+}
+.card:hover{transform:translateY(-4px);border-color:#68c18b;box-shadow:var(--glow)}
+.statlabel{font-size:12px;color:var(--muted);font-weight:600}
+.statnum{font-size:25px;font-weight:800;margin:4px 0;color:#0a291a}
+.trend{font-size:11.5px;color:#15803d;font-weight:600}
+.two{grid-template-columns:1.2fr .8fr}
+.two-eq{grid-template-columns:repeat(2,1fr)}
+.three{grid-template-columns:repeat(3,1fr)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:22px 0 12px}
+.sectionhead small{color:var(--muted)}
+.feature{display:flex;gap:13px;align-items:flex-start}
+.featureicon{
+  width:44px;height:44px;flex:none;border-radius:14px;background:#eaf7ef;
+  border:1px solid #bce4cb;display:grid;place-items:center;font-size:20px;
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.card:hover .featureicon{transform:rotate(-8deg) scale(1.1)}
+.feature p,.muted{color:var(--muted);font-size:13px;margin:3px 0 0}
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #a7dfb9;background:#ecfdf3;color:#14532d;font-size:10.5px;padding:4px 9px;border-radius:99px;font-weight:700;text-decoration:none}
+.pill.gold{border-color:#fcd34d;background:#fffbeb;color:#92400e}
+.pill.purple{border-color:#d8b4fe;background:#f5f0ff;color:#5b21b6}
+.pill.cyan{border-color:#99e1e8;background:#ecfeff;color:#0e7490}
+.list{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e7f0ea;transition:transform .16s}
+.item:hover{transform:translateX(3px)}
+.item:last-child{border:0}
+.item b{font-size:13.5px;color:#0d261a}
+.item small{display:block;color:var(--muted);font-size:11.5px}
+.price{color:#15803d;font-weight:800;white-space:nowrap}
+
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.field{background:#ffffff;border:1px solid #c6dcd0;border-radius:11px;padding:10px 12px;color:var(--text);min-width:0;outline:none;transition:border-color .18s,box-shadow .18s}
+.field::placeholder{color:#7c9788}
+.field:focus{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.14)}
+.toolbar .field{flex:1;min-width:170px}
+
+/* ANIMATED CROP STRIP ON OVERVIEW */
+.crop-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.crop-mini{
+  padding:10px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.crop-mini .mini-stage{
+  width:100%;height:96px;border-radius:12px;overflow:hidden;background:#0c2217;
+  display:grid;place-items:center;transition:transform .24s ease;
+}
+.crop-mini:hover .mini-stage{transform:scale(1.04)}
+.crop-mini .mini-stage svg{width:100%;height:100%}
+.crop-mini b{font-size:12.5px;color:#0d261a}
+.crop-mini small{font-size:11px;color:#15803d;font-weight:700}
+
+/* ANIMATED CROP MARKETPLACE CARDS */
+.marketgrid{grid-template-columns:repeat(3,1fr)}
+.product{overflow:hidden;padding:0;display:flex;flex-direction:column}
+.product .photo{
+  height:176px;background:#0d2217;
+  display:grid;place-items:center;overflow:hidden;position:relative;padding:6px;cursor:pointer;
+}
+.product .photo svg{width:100%;height:100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.32));transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.product:hover .photo svg{transform:scale(1.07)}
+.product .crop-badge{
+  position:absolute;top:10px;right:10px;background:rgba(255,255,255,.94);
+  border:1px solid #b8e3c7;color:#14532d;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;
+}
+.product .body{padding:15px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.product .body p{font-size:12px;color:var(--muted);margin:5px 0 10px}
+.product .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.buyer-links{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;border-top:1px solid #e7f0ea}
+
+/* VILLAGE HUB ANIMATED SERVICE CARDS */
+.village-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.village-card .v-banner{
+  height:146px;background:#0e2318;
+  display:grid;place-items:center;padding:6px;overflow:hidden;
+}
+.village-card .v-banner svg{width:100%;height:100%;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.village-card:hover .v-banner svg{transform:scale(1.06)}
+.village-card .v-body{padding:15px 16px 16px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+
+/* PORTAL CARDS */
+.portal-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.portal-tab{
+  border:1px solid #cde2d5;background:#ffffff;color:#3d5c4c;
+  border-radius:99px;padding:8px 15px;font-size:13px;font-weight:700;
+  transition:background .16s,color .16s,border-color .16s,transform .16s;
+}
+.portal-tab:hover{transform:translateY(-1px);color:#14532d;border-color:#16a34a}
+.portal-tab.active{background:#15803d;color:#ffffff;border-color:#15803d}
+.portal-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.portal-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.portal-hl{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:4px 9px;border-radius:8px;display:inline-block;margin-top:6px;font-weight:600}
+
+/* CHATBOT (CRISP LIGHT THEME) */
+.chat{height:545px;display:flex;flex-direction:column}
+.messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:10px 6px;background:#f8fcfa;border:1px solid #e4f0e8;border-radius:14px}
+.msg{
+  max-width:88%;padding:11px 14px;border-radius:15px;background:#ffffff;color:#112d1e;
+  border:1px solid #dbece1;font-size:13.3px;line-height:1.55;white-space:pre-line;
+  animation:msgPop .26s cubic-bezier(.22,1,.36,1);box-shadow:0 2px 8px rgba(13,38,26,.04);
+}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,#16a34a,#15803d);color:#ffffff;border:0}
+.msg small{display:block;font-size:10px;color:#15803d;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;font-weight:800}
+@keyframes msgPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.typing-dots{display:inline-flex;gap:4px;align-items:center;padding:3px 2px}
+.typing-dots i{width:6px;height:6px;border-radius:50%;background:#16a34a;display:block;animation:dotBounce 1.1s ease-in-out infinite}
+.typing-dots i:nth-child(2){animation-delay:.16s}
+.typing-dots i:nth-child(3){animation-delay:.32s}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+
+.chatbar{display:flex;gap:8px;margin-top:10px}
+.chatbar input{flex:1}
+.topic-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.topic-chips button{
+  border:1px solid #c3e2cf;background:#f0faf4;color:#14532d;font-weight:600;
+  border-radius:99px;padding:5px 10px;font-size:11.5px;transition:background .15s,transform .15s;
+}
+.topic-chips button:hover{background:#dcf4e5;color:#0b3a1e;transform:translateY(-1px)}
+
+.notice{border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:12px;padding:11px 13px;font-size:12.5px;margin:13px 0}
+.notice.ok{border-color:#a7dfb9;background:#edf9f1;color:#14532d}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.formgrid label{font-size:12px;color:var(--muted);display:grid;gap:5px;font-weight:600}
+.formgrid .wide{grid-column:1/-1}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #e6f0ea;white-space:nowrap;color:#133121}
+tbody tr{transition:background .16s}
+tbody tr:hover{background:#f4fbf6}
+th{color:var(--muted);font-weight:700;font-size:12px;background:#f8fcfa}
+
+.toast{position:fixed;right:20px;bottom:20px;z-index:99;background:#0e2f1e;color:#ffffff;padding:12px 17px;border-radius:12px;font-weight:700;box-shadow:0 14px 30px rgba(13,38,26,.22);opacity:0;transform:translateY(12px) scale(.96);transition:.24s cubic-bezier(.22,1,.36,1);pointer-events:none;font-size:13px}
+.toast.on{opacity:1;transform:none}
+.footnote{font-size:11.5px;color:#627f6e;margin-top:24px;padding-top:14px;border-top:1px solid #e6f0ea}
+
+/* CLEAN WHITE SIGN-IN SCREEN */
+.auth-screen{
+  position:fixed;inset:0;z-index:40;
+  background:radial-gradient(ellipse at 78% 0%,#e5f7ec,#ffffff 62%);
+  display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;
+}
+.auth-card{
+  width:min(430px,100%);background:#ffffff;border:1px solid #cde4d6;border-radius:22px;
+  padding:28px;box-shadow:0 24px 60px rgba(15,81,50,.12);animation:pageIn .3s ease-out;
+}
+.auth-label{display:grid;gap:5px;color:#3d5c4c;font-size:12px;font-weight:600;margin-top:11px}
+.auth-label .field{width:100%}
+
+/* FLOATING BOT LAUNCHER */
+.chat-launcher{position:fixed;right:20px;bottom:20px;z-index:25}
+.chat-launcher button{
+  border:0;background:linear-gradient(135deg,#16a34a,#15803d);color:#ffffff;
+  border-radius:999px;padding:12px 19px;font-weight:800;box-shadow:0 12px 28px rgba(21,128,61,.32);
+  display:flex;align-items:center;gap:8px;transition:transform .2s cubic-bezier(.22,1,.36,1);
+  animation:bobY 4s ease-in-out infinite;
+}
+.chat-launcher button:hover{transform:translateY(-3px) scale(1.04);animation:none}
+.chat-widget{
+  display:none;position:fixed;right:20px;bottom:82px;width:min(385px,calc(100vw - 24px));
+  height:510px;max-height:calc(100vh - 115px);z-index:26;background:#ffffff;border:1px solid #c3e2cf;
+  border-radius:20px;box-shadow:0 22px 55px rgba(13,38,26,.18);overflow:hidden;flex-direction:column;
+  animation:msgPop .24s cubic-bezier(.22,1,.36,1);
+}
+.chat-widget.open{display:flex}
+.chat-head{background:linear-gradient(110deg,#15803d,#116330);color:#ffffff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
+.chat-head small{display:block;color:#d6f5e1;font-size:10px}
+.chat-head button{border:0;background:transparent;color:#fff;font-size:22px}
+.chat-messages{padding:13px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;background:#f8fcfa}
+.botmsg,.usermsg{font-size:12.8px;line-height:1.52;padding:10px 12px;border-radius:14px;max-width:88%;background:#ffffff;color:#112d1e;border:1px solid #dbece1;white-space:pre-line;animation:msgPop .22s ease}
+.usermsg{align-self:flex-end;background:#15803d;color:#ffffff;border:0}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#ffffff;border-top:1px solid #ebf3ee}
+.chat-suggestions button{border:1px solid #c2e2ce;background:#effaf3;color:#14532d;border-radius:99px;padding:5px 9px;font-size:10.5px;font-weight:600}
+.chat-suggestions button:hover{background:#dcf4e5}
+.chat-input{display:flex;gap:7px;padding:10px;border-top:1px solid #e4f0e8;background:#ffffff}
+.chat-input input{flex:1;min-width:0;background:#f6fbf8;border:1px solid #c6dcd0;color:#0d261a;border-radius:10px;padding:9px 10px;outline:none}
+.chat-input input:focus{border-color:#16a34a}
+.chat-input button{border:0;border-radius:10px;background:#16a34a;color:#ffffff;font-weight:900;padding:0 14px}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(10,30,20,.45);z-index:60;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex;animation:pageIn .2s ease}
+
+@media(max-width:1100px){
+  .hero{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .two,.two-eq{grid-template-columns:1fr}
+  .marketgrid{grid-template-columns:repeat(2,1fr)}
+  .crop-strip{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:720px){
+  .app{display:block}
+  .side{position:fixed;z-index:20;top:auto;bottom:0;width:100%;height:auto;padding:6px 4px;background:#ffffff;border:0;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(13,38,26,.08)}
+  .brand,.navlabel,.sidefoot{display:none}
+  .nav{display:flex;justify-content:space-around;overflow-x:auto;gap:2px}
+  .nav button{width:auto;display:grid;justify-items:center;gap:2px;padding:6px 7px;font-size:10px;margin:0;white-space:nowrap}
+  .nav button.active::before{display:none}
+  .nav button .ico{font-size:15px}
+  .main{padding:16px 13px 105px}
+  .three,.marketgrid,.formgrid{grid-template-columns:1fr}
+  .crop-strip{grid-template-columns:repeat(2,1fr)}
+  .formgrid .wide{grid-column:auto}
+  .chat-launcher{right:12px;bottom:76px}
+  .chat-widget{right:10px;bottom:135px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mote,.ticker-track,.hero::before,.live-dot::after,.chat-launcher button,
+  .anim-bob,.anim-sway,.anim-sway-d,.anim-pulse,.anim-rise,.anim-drip,.anim-chug,.anim-spin-soft{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SUBTLE FLOATING AMBIENT MOTES -->
+<div class="ambient-field" aria-hidden="true">
+  <span class="mote"></span><span class="mote"></span><span class="mote"></span>
+  <span class="mote"></span><span class="mote"></span><span class="mote"></span>
+</div>
+
+<div class="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="side">
+    <div class="brand"><div class="logo">A</div><div><b>AGRIGRAM AI</b><small data-i18n="tagline">GROW TOGETHER</small></div></div>
+    <div class="navlabel" data-i18n="workspace">WORKSPACE</div>
+    <nav class="nav">
+      <button type="button" class="active" data-page="home"><span class="ico">⌂</span><span data-i18n="nav_home">Overview</span></button>
+      <button type="button" data-page="portals"><span class="ico">🏛️</span><span data-i18n="nav_portals">AP &amp; TS Portals</span></button>
+      <button type="button" data-page="chatbot"><span class="ico">✧</span><span data-i18n="nav_bot">AI Crop Bot</span></button>
+      <button type="button" data-page="insights"><span class="ico">🌦</span><span data-i18n="nav_weather">Live Weather</span></button>
+      <button type="button" data-page="market"><span class="ico">₹</span><span data-i18n="nav_market">Crops &amp; Buyers</span></button>
+      <button type="button" data-page="supply"><span class="ico">⇄</span><span data-i18n="nav_supply">Supply Chain</span></button>
+      <button type="button" data-page="village"><span class="ico">🏘</span><span data-i18n="nav_village">Village Hub</span></button>
+    </nav>
+    <div class="sidefoot">
+      <b>🌱 <span data-i18n="side_title">Connected Agri Economy</span></b>
+      <span data-i18n="side_desc">AP &amp; TS Govt Portals, Live Weather, Real 2026–27 MSP &amp; AI Crop Guidance.</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <header class="top">
+      <div class="crumb">AGRIGRAM AI / <span id="crumb">OVERVIEW</span></div>
+      <div class="topright">
+        <select class="langsel" id="langSelect" onchange="setLang(this.value)" title="Choose Language">
+          <option value="en">🌐 English</option>
+          <option value="te">🇮🇳 తెలుగు (Telugu)</option>
+          <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+        </select>
+        <select class="role" id="role" title="Switch View">
+          <option>Farmer view</option>
+          <option>Buyer view</option>
+          <option>Company view</option>
+          <option>FPO view</option>
+          <option>Rural entrepreneur</option>
+        </select>
+        <button type="button" class="btn ghost" style="padding:8px 11px" onclick="signOutUser()" data-i18n="signout">Sign out</button>
+        <div class="avatar" id="userAvatar">A</div>
+      </div>
+    </header>
+
+    <!-- LIVE SCROLLING MSP & MANDI RATE TICKER -->
+    <div class="ticker-bar" aria-label="Live crop price ticker">
+      <div class="ticker-track" id="mspTicker"></div>
+    </div>
+
+    <!-- ==================== PAGE 1: OVERVIEW ==================== -->
+    <section class="page show" id="home">
+      <div class="hero">
+        <div>
+          <div class="eyebrow" data-i18n="hero_eyebrow">THE CONNECTED AP &amp; TS RURAL ECONOMY</div>
+          <h1 data-i18n="hero_title">Good things grow<br>when we grow together.</h1>
+          <p data-i18n="hero_sub">Official Andhra Pradesh &amp; Telangana Government Farmer Portals, real-time district weather, official 2026–27 MSP &amp; mandi rates, direct Google buyers, and multilingual AI crop guidance.</p>
+          <div class="actions">
+            <button type="button" class="btn" onclick="go('portals')" data-i18n="btn_portals">🏛️ AP &amp; TS Govt Portals</button>
+            <button type="button" class="btn secondary" onclick="go('chatbot')" data-i18n="btn_bot">Ask AGRIGRAM AI Bot ↗</button>
+            <button type="button" class="btn ghost" onclick="go('market')" data-i18n="btn_crops">🌶️ Crops &amp; Buyers</button>
+          </div>
+        </div>
+        <div class="hero-art-wrap">
+          <div class="hero-art-stage" id="heroFarmArt" title="Smart Precision Agriculture"></div>
+        </div>
+      </div>
+
+      <!-- ANIMATED MAJOR CROPS STRIP -->
+      <div class="sectionhead" style="margin-top:8px">
+        <h2>🌾 AP &amp; TS Major Harvest Crops</h2>
+        <button type="button" class="btn ghost" onclick="go('market')">View All 9 Crops &amp; Buyers →</button>
+      </div>
+      <div class="crop-strip" id="homeCropStrip"></div>
+
+      <!-- QUICK AP & TS OFFICIAL PORTALS BAR -->
+      <div class="card" style="margin-bottom:18px;border-color:#bce3cb">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div>
+            <span class="eyebrow">OFFICIAL STATE FARMER SERVICES</span>
+            <h2 style="margin:2px 0 0" data-i18n="quick_gov_title">Andhra Pradesh &amp; Telangana Govt Portals</h2>
+          </div>
+          <button type="button" class="btn secondary" style="padding:7px 12px" onclick="go('portals')">View All 15 Official Portals →</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <a class="btn ap" target="_blank" rel="noopener noreferrer" href="https://annadathasukhibhava.ap.gov.in">🌾 AP Annadata Sukhibhava ↗</a>
+          <a class="btn ap" target="_blank" rel="noopener noreferrer" href="https://karshak.ap.gov.in/ecrop/">📱 AP e-Panta / e-Crop ↗</a>
+          <a class="btn ap" target="_blank" rel="noopener noreferrer" href="https://meebhoomi.ap.gov.in">🗺️ AP Meebhoomi (1B/Adangal) ↗</a>
+          <a class="btn ts" target="_blank" rel="noopener noreferrer" href="https://rythubharosa.telangana.gov.in">🌱 TS Rythu Bharosa ↗</a>
+          <a class="btn ts" target="_blank" rel="noopener noreferrer" href="https://bhubharati.telangana.gov.in">📜 TS Bhu Bharati Land Records ↗</a>
+          <a class="btn ts" target="_blank" rel="noopener noreferrer" href="https://eagrimarket.telangana.gov.in">🏛️ TS Agri Marketing ↗</a>
+          <a class="btn google" target="_blank" rel="noopener noreferrer" href="https://pmkisan.gov.in">🇮🇳 PM-KISAN Central ↗</a>
+        </div>
+      </div>
+
+      <!-- AUTO-LOADED LIVE WEATHER STRIP -->
+      <div class="card" style="margin-bottom:18px;border-color:#bce3cb">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div>
+            <span class="eyebrow"><span class="live-dot"></span> <span data-i18n="live_wx_tag">LIVE REAL-TIME FARM WEATHER</span></span>
+            <h2 id="homeWxTitle" style="margin:2px 0 0">Loading Live Weather…</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select class="field" id="homeDistrictQuick" style="padding:7px 10px" onchange="loadHomeWeather(this.value)">
+              <option value="Vijayawada">Vijayawada (AP)</option>
+              <option value="Guntur">Guntur (AP)</option>
+              <option value="Visakhapatnam">Visakhapatnam (AP)</option>
+              <option value="Tirupati">Tirupati (AP)</option>
+              <option value="Kurnool">Kurnool (AP)</option>
+              <option value="Hyderabad">Hyderabad (TS)</option>
+              <option value="Warangal">Warangal (TS)</option>
+              <option value="Nizamabad">Nizamabad (TS)</option>
+              <option value="Karimnagar">Karimnagar (TS)</option>
+              <option value="Khammam">Khammam (TS)</option>
+            </select>
+            <button type="button" class="btn secondary" style="padding:7px 12px" onclick="detectGPSWeather()">📍 Use My GPS</button>
+          </div>
+        </div>
+        <div id="homeWxGrid" class="grid stats" style="margin:0"></div>
+        <div id="homeWxAdvice" class="notice ok" style="margin:12px 0 0">Fetching live farm advisory…</div>
+      </div>
+
+      <div class="grid two">
+        <div>
+          <div class="sectionhead"><h2 data-i18n="why_agri">Essential Farmer Services</h2><small data-i18n="choose_srv">Fast tools</small></div>
+          <div class="grid two-eq">
+            <div class="card feature"><div class="featureicon">🏛️</div><div><h3>AP &amp; TS Govt Portals</h3><p>Direct access to Annadata Sukhibhava, Rythu Bharosa, Meebhoomi, Bhu Bharati, e-Crop &amp; PM-KISAN.</p><button type="button" class="btn ghost" style="margin-top:10px" onclick="go('portals')">Open Portals</button></div></div>
+            <div class="card feature"><div class="featureicon">🌿</div><div><h3 data-i18n="card_crop_t">Crop Science &amp; AI Guide</h3><p data-i18n="card_crop_p">Ask in Telugu, Hindi or English about paddy, chilli, cotton, schemes, soil health &amp; pests.</p><button type="button" class="btn ghost" style="margin-top:10px" onclick="go('chatbot')" data-i18n="open_chat">Open AI Bot</button></div></div>
+            <div class="card feature"><div class="featureicon">🤝</div><div><h3 data-i18n="card_buy_t">Direct Google Buyers</h3><p data-i18n="card_buy_p">Compare official 2026–27 MSP &amp; mandi prices and contact verified wholesale buyers directly.</p><button type="button" class="btn ghost" style="margin-top:10px" onclick="go('market')" data-i18n="find_buyers">Contact Buyers</button></div></div>
+            <div class="card feature"><div class="featureicon">🌦️</div><div><h3 data-i18n="card_wx_t">5-Day Agro Forecast</h3><p data-i18n="card_wx_p">Real temperature, rain probability, humidity &amp; spray/irrigation alerts for AP &amp; TS districts.</p><button type="button" class="btn ghost" style="margin-top:10px" onclick="go('insights')" data-i18n="open_wx">Full Weather</button></div></div>
+          </div>
+        </div>
+
+        <!-- REAL 2026-27 MSP & MANDI SNAPSHOT -->
+        <div>
+          <div class="sectionhead"><h2 data-i18n="msp_watch">Real Crop Prices (MSP 2026–27)</h2><small>CCEA / Mandi Reference</small></div>
+          <div class="card">
+            <div class="list">
+              <div class="item"><div><b>🌾 Paddy (Common / Gr. A)</b><small>Official KMS 2026–27 MSP</small></div><div class="price">₹2,441 – ₹2,461/qtl</div></div>
+              <div class="item"><div><b>☁️ Cotton (Long Staple)</b><small>Official KMS 2026–27 MSP (Med: ₹8,267)</small></div><div class="price">₹8,667/qtl</div></div>
+              <div class="item"><div><b>🥜 Groundnut</b><small>Official KMS 2026–27 MSP</small></div><div class="price">₹7,517/qtl</div></div>
+              <div class="item"><div><b>🌽 Maize</b><small>Official KMS 2026–27 MSP</small></div><div class="price">₹2,410/qtl</div></div>
+              <div class="item"><div><b>🟡 Turmeric (Nizamabad / Guntur)</b><small>AP &amp; TS Mandi Benchmark</small></div><div class="price">₹17,325 – ₹19,595/qtl</div></div>
+              <div class="item"><div><b>🌶️ Dry Red Chilli (Guntur Yard)</b><small>Teja / 334 Mandi Reference</small></div><div class="price">₹14,000 – ₹18,500/qtl</div></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <a class="btn google" href="https://enam.gov.in/web/dashboard/trade-data" target="_blank" rel="noopener noreferrer">🏛️ Live e-NAM Rates ↗</a>
+              <a class="btn google" href="https://agmarknet.gov.in" target="_blank" rel="noopener noreferrer">📊 Agmarknet Daily ↗</a>
+              <button type="button" class="btn secondary" style="padding:7px 11px;font-size:12px" onclick="go('market')">All Crops →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: OFFICIAL AP & TS GOVERNMENT PORTALS ==================== -->
+    <section class="page" id="portals">
+      <div class="eyebrow">VERIFIED GOVERNMENT AGRICULTURE &amp; LAND SERVICES</div>
+      <h1 data-i18n="portals_title">Andhra Pradesh &amp; Telangana Government Portals</h1>
+      <p class="sub">One-click official access to DBT farmer support, land records (Meebhoomi &amp; Bhu Bharati), e-Crop booking, crop insurance, marketing yards, horticulture subsidies, and toll-free helplines.</p>
+
+      <div class="notice ok" style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center">
+        <div><b>📞 Official Farmer Helplines:</b> Kisan Call Centre (All India): <b>1800-180-1551</b> · AP Rythu Helpline: <b>155251 / 1902</b> · TS Rythu Bima: <b>040-23383520</b> · TS MeeSeva: <b>1800-425-1110</b></div>
+        <button type="button" class="btn secondary" style="padding:6px 11px;font-size:12px" onclick="askPortalBot()">🤖 Ask AI about Eligibility</button>
+      </div>
+
+      <div class="toolbar">
+        <input class="field" id="portalSearch" placeholder="Search Annadata Sukhibhava, Rythu Bharosa, Meebhoomi, Bhu Bharati, e-Crop, PM-KISAN…" oninput="debouncedPortalFilter()" />
+      </div>
+
+      <div class="portal-tabs" id="portalTabs">
+        <button type="button" class="portal-tab active" onclick="setPortalFilter('all',this)">All Portals (15)</button>
+        <button type="button" class="portal-tab" onclick="setPortalFilter('AP',this)">🌾 Andhra Pradesh (5)</button>
+        <button type="button" class="portal-tab" onclick="setPortalFilter('TS',this)">🌱 Telangana (5)</button>
+        <button type="button" class="portal-tab" onclick="setPortalFilter('IN',this)">🇮🇳 Central India (5)</button>
+      </div>
+
+      <div class="grid three" id="portalsGrid"></div>
+    </section>
+
+    <!-- ==================== PAGE 3: MULTILINGUAL CROP & AGRICULTURE AI CHATBOT ==================== -->
+    <section class="page" id="chatbot">
+      <div class="eyebrow" data-i18n="bot_eyebrow">LIVE MULTILINGUAL AGRONOMY &amp; SCHEME ASSISTANT</div>
+      <h1 data-i18n="bot_title">AGRIGRAM AI Crop &amp; Agriculture Bot</h1>
+      <p class="sub" data-i18n="bot_sub">Live AI + instant agronomy engine in English, Telugu (తెలుగు), or Hindi (हिन्दी) on AP/TS government portals, crops, pests, fertilizers &amp; MSP.</p>
+
+      <div class="grid two">
+        <div class="card chat">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="pill"><span class="live-dot"></span> AGRIGRAM AI LIVE (EN · తె · हि)</span>
+              <span class="pill gold" id="botLangTag">Language: English</span>
+            </div>
+            <button type="button" class="btn ghost" style="padding:5px 10px;font-size:11.5px" onclick="resetChatWelcome()">↺ Clear Chat</button>
+          </div>
+          <div class="topic-chips" id="botChipBar"></div>
+          <div class="messages" id="messages"></div>
+          <div class="chatbar">
+            <input class="field" id="chatinput" maxlength="260" placeholder="Ask about Annadata Sukhibhava, Rythu Bharosa, Paddy, Chilli, Pests, NPK, MSP…" onkeydown="if(event.key==='Enter')sendChat()" />
+            <button type="button" class="btn" onclick="sendChat()" data-i18n="send">Send</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="bot_topics">Deep Agriculture &amp; Scheme Knowledge</h2>
+          <p class="muted" data-i18n="bot_tap">Tap any topic below for instant detailed guidance:</p>
+          <div class="list" style="margin-top:10px" id="quickPromptsBox"></div>
+
+          <div class="notice ok" style="margin-top:14px">
+            <b>📚 Topics Covered by AGRIGRAM AI:</b><br />
+            • <b>AP Schemes:</b> Annadata Sukhibhava (₹20,000), e-Panta, Meebhoomi, AP AGROS.<br />
+            • <b>TS Schemes:</b> Rythu Bharosa (₹12,000/ac), Rythu Bima (₹5L), Bhu Bharati.<br />
+            • <b>Crops &amp; Pests:</b> Paddy, Chilli, Cotton, Turmeric, Groundnut, Maize, Pulses, Mango, Tomato, BPH, Thrips, Pink Bollworm.<br />
+            • <b>Science:</b> Soil Health Card, NPK dosage, Jeevamrutham, Drip Irrigation, MSP 2026–27.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: LIVE ACTUAL WEATHER ==================== -->
+    <section class="page" id="insights">
+      <div class="eyebrow"><span class="live-dot"></span> ACTUAL LIVE WEATHER &amp; REGIONAL CROP INTELLIGENCE</div>
+      <h1>Live AP &amp; Telangana Weather &amp; Agro Facts</h1>
+      <p class="sub">Real-time Open-Meteo forecasts, 5-day rain/temperature outlook, GPS location detection, and smart crop spray/irrigation advisories.</p>
+
+      <div class="card" style="border-color:#bce3cb">
+        <div class="toolbar" style="margin-top:0">
+          <select class="field" id="stateSelect" onchange="populateDistricts(true)"><option value="AP">Andhra Pradesh (22 Districts)</option><option value="TS">Telangana (25 Districts)</option></select>
+          <select class="field" id="districtSelect" onchange="loadWeather()"></select>
+          <button type="button" class="btn" onclick="loadWeather()">🌦 Get Live Weather</button>
+          <button type="button" class="btn secondary" onclick="detectGPSWeather(true)">📍 My GPS Location</button>
+          <a class="btn ghost" href="https://mausam.imd.gov.in" target="_blank" rel="noopener noreferrer">⚠️ IMD Alerts ↗</a>
+        </div>
+        <div id="weatherResult" class="grid three"></div>
+      </div>
+
+      <div class="sectionhead"><h2>Andhra Pradesh &amp; Telangana Agriculture Profile</h2><small>Regional Agro-Climatic Zones</small></div>
+      <div class="grid three">
+        <div class="card"><div class="featureicon">🌾</div><h3>AP Horticulture &amp; Grains</h3><p class="muted">6 agro-climatic zones producing rice, maize, pulses, groundnut, Guntur chilli, Banaganapalle mango, banana, papaya, tomato &amp; oil palm with strong natural farming adoption.</p></div>
+        <div class="card"><div class="featureicon">🌱</div><h3>Telangana Crop Belt</h3><p class="muted">Northern, Central &amp; Southern Telangana zones excel in fine Sona Masuri paddy, long-staple cotton, Nizamabad turmeric, Tandur redgram, maize &amp; oil palm.</p></div>
+        <div class="card"><div class="featureicon">💧</div><h3>Smart Water &amp; Soil Health</h3><p class="muted">Drip/sprinkler micro-irrigation saves 40–60% water; Soil Health Card testing prevents excess urea use and boosts farm profitability.</p></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: CROPS, REAL PRICES & DIRECT GOOGLE BUYERS ==================== -->
+    <section class="page" id="market">
+      <div class="eyebrow">FRESH PRODUCE · OFFICIAL 2026–27 MSP · DIRECT GOOGLE BUYERS</div>
+      <h1 data-i18n="mkt_title">Fresh Crops, Real Prices &amp; Direct Buyers</h1>
+      <p class="sub">Explore live produce cards (Paddy, Chilli, Turmeric, Groundnut, Cotton, Maize, Tur Dal, Mango, Tomato), verify 2026–27 MSP rates, and contact buyers directly via Google.</p>
+
+      <div class="card" style="margin-bottom:18px;border-color:#b8e2d8">
+        <h3>🔍 Direct Buyer Contact Engine (Powered by Google)</h3>
+        <p class="muted" style="margin-bottom:12px">Select any crop and district to discover wholesale buyers, APMC mandis on Google Maps, or send a pre-filled buyer email via Gmail.</p>
+        <div class="toolbar" style="margin:0">
+          <input class="field" id="buyerCrop" value="Red Chilli" maxlength="60" placeholder="Crop (e.g., Paddy, Cotton, Turmeric, Chilli)" />
+          <input class="field" id="buyerCity" value="Guntur, Andhra Pradesh" maxlength="80" placeholder="District / State" />
+          <input class="field" id="buyerQty" value="50 Quintals" maxlength="40" placeholder="Quantity" />
+          <button type="button" class="btn" onclick="openGoogleBuyerSearch()">🔍 Find Buyers on Google</button>
+          <button type="button" class="btn secondary" onclick="openGoogleMapsBuyer()">📍 Mandis on Maps</button>
+          <button type="button" class="btn ghost" onclick="openGmailBuyer()">✉️ Email Buyer (Gmail)</button>
+        </div>
+      </div>
+
+      <div class="sectionhead"><h2>🌾 Farmer Produce Marketplace</h2><button type="button" class="btn" onclick="openListing()">＋ Add Produce Listing</button></div>
+      <div class="toolbar">
+        <input class="field" id="search" placeholder="Search paddy, chilli, turmeric, cotton, groundnut, mango…" oninput="debouncedProductFilter()" />
+        <select class="field" id="category" onchange="filterProducts()">
+          <option value="all">All categories</option>
+          <option>Grains</option><option>Spices</option><option>Oilseeds</option><option>Commercial</option><option>Pulses</option><option>Fruits</option><option>Vegetables</option>
+        </select>
+      </div>
+      <div class="grid marketgrid" id="products" style="margin-bottom:22px"></div>
+      <div class="card" id="marketEmpty" style="display:none;margin-bottom:22px"><h3>No matching produce found</h3><p class="muted">Try a different crop name or choose "All categories".</p></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+          <div><h2>Official Crop Prices — Kharif 2026–27 MSP &amp; AP/TS Mandis</h2><p class="muted">Source: CCEA / PIB India &amp; AP/TS Mandi Benchmarks</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="pill" href="https://enam.gov.in/web/dashboard/trade-data" target="_blank" rel="noopener noreferrer">e-NAM Live Trade ↗</a>
+            <a class="pill gold" href="https://agmarknet.gov.in" target="_blank" rel="noopener noreferrer">Agmarknet Portal ↗</a>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Crop</th><th>Type / Benchmark</th><th>Real Price (₹ / Quintal)</th><th>Margin / Trend</th><th>Direct Google Buyer Action</th></tr>
+            </thead>
+            <tbody id="mspTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: SUPPLY CHAIN ==================== -->
+    <section class="page" id="supply">
+      <div class="eyebrow">TRANSPARENT FARM-TO-BUYER LOGISTICS</div>
+      <h1>Supply Chain &amp; Dispatch Desk</h1>
+      <p class="sub">Track produce lots from farm gate to APMC yard, cold storage, and mill buyer delivery.</p>
+      <div class="grid stats">
+        <div class="card"><div class="statlabel">Active dispatches</div><div class="statnum" data-count="24">24</div><div class="trend">Across AP &amp; TS</div></div>
+        <div class="card"><div class="statlabel">Ready for pickup</div><div class="statnum" data-count="8">08</div><div class="trend">FPO verified</div></div>
+        <div class="card"><div class="statlabel">In transit</div><div class="statnum" data-count="11">11</div><div class="trend">GPS route ready</div></div>
+        <div class="card"><div class="statlabel">Delivered</div><div class="statnum" data-count="5">05</div><div class="trend">Zero spoilage</div></div>
+      </div>
+      <div class="card">
+        <h2>Sample Dispatch Visibility</h2>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Produce</th><th>Origin</th><th>Buyer Contact</th><th>Quantity</th><th>Status</th><th>Route</th></tr></thead>
+            <tbody>
+              <tr><td>AG-2041</td><td>Dry Red Chilli</td><td>Guntur</td><td>spice.desk@guntur-traders.in</td><td>40 qtl</td><td><span class="pill"><span class="live-dot"></span> In transit</span></td><td><a class="pill" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/Guntur/Hyderabad">Maps ↗</a></td></tr>
+              <tr><td>AG-2042</td><td>Paddy Grade A</td><td>Krishna</td><td>procurement@krishna-mills.in</td><td>85 qtl</td><td><span class="pill gold">Ready pickup</span></td><td><a class="pill" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/Vijayawada/Kakinada">Maps ↗</a></td></tr>
+              <tr><td>AG-2043</td><td>Turmeric Finger</td><td>Nizamabad</td><td>export@nizamabad-spices.in</td><td>30 qtl</td><td><span class="pill">Delivered</span></td><td><a class="pill" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/Nizamabad/Hyderabad">Maps ↗</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7: VILLAGE HUB ==================== -->
+    <section class="page" id="village">
+      <div class="eyebrow">RURAL SERVICES &amp; ENTERPRISE DIRECTORY</div>
+      <h1>Village Business Hub</h1>
+      <p class="sub">Discover nearby soil labs, cold storages, machinery rentals, solar greenhouses, and FPO support via Google Maps.</p>
+      <div class="toolbar"><input class="field" id="vsearch" placeholder="Search soil lab, tractor, cold storage, drone, solar…" oninput="filterVillage()" /></div>
+      <div class="grid three" id="villagecards"></div>
+      <div class="card" id="villageEmpty" style="display:none;margin-top:12px"><h3>No matching village service found</h3><p class="muted">Try searching for tractor, cold storage, soil lab, drone, or solar.</p></div>
+    </section>
+
+    <!-- FLOATING CHAT WIDGET -->
+    <div class="chat-launcher"><button type="button" onclick="toggleChat()">✦ <span data-i18n="float_btn">Ask AGRIGRAM AI</span></button></div>
+    <div class="chat-widget" id="chatWidget">
+      <div class="chat-head">
+        <div><b>🌱 AGRIGRAM AI Bot</b><small>Live AI · EN · తెలుగు · हिन्दी</small></div>
+        <button type="button" onclick="toggleChat(false)" aria-label="Close chat">×</button>
+      </div>
+      <div class="chat-messages" id="floatMessages"></div>
+      <div class="chat-suggestions">
+        <button type="button" onclick="sendFloat('Explain AP Annadata Sukhibhava & Meebhoomi')">AP Schemes</button>
+        <button type="button" onclick="sendFloat('Explain TS Rythu Bharosa, Rythu Bima & Bhu Bharati')">TS Schemes</button>
+        <button type="button" onclick="sendFloat('MSP 2026-27 prices for paddy, cotton & groundnut')">MSP 2026–27</button>
+        <button type="button" onclick="sendFloat('Guntur chilli leaf curl & pest management')">Chilli Care</button>
+      </div>
+      <div class="chat-input">
+        <input id="floatInput" maxlength="240" placeholder="Ask about schemes, crops, pests, MSP…" onkeydown="if(event.key==='Enter')sendFloat()" />
+        <button type="button" onclick="sendFloat()" aria-label="Send message">➤</button>
+      </div>
+    </div>
+
+    <footer class="footnote">AGRIGRAM AI • Official AP &amp; TS Govt Portals · Live Open-Meteo Weather · 2026–27 MSP &amp; Direct Buyers · Multilingual AI Crop Bot.</footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- CLEAN WHITE SIGN-IN SCREEN -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="brand" style="padding:0"><div class="logo">A</div><div><b>AGRIGRAM AI</b><small>CONNECTED AGRI NETWORK</small></div></div>
+      <select class="langsel" id="authLang" onchange="setLang(this.value)" style="padding:6px 8px;font-size:12px">
+        <option value="en">English</option>
+        <option value="te">తెలుగు</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
+
+    <div class="eyebrow" data-i18n="auth_eyebrow">WELCOME TO AGRIGRAM</div>
+    <h1 style="font-size:24px;margin:6px 0" data-i18n="auth_title">Sign in to AGRIGRAM AI</h1>
+
+    <label class="auth-label">Your Name<input id="authName" class="field" maxlength="60" value="Ramesh Reddy" placeholder="Enter your name" /></label>
+    <label class="auth-label">Email Address<input id="authEmail" class="field" type="email" maxlength="90" value="farmer@agrigram.in" placeholder="you@example.com" /></label>
+    <label class="auth-label">Password<input id="authPassword" class="field" type="password" maxlength="64" value="Agri@2026" placeholder="Enter password" onkeydown="if(event.key==='Enter')signInUser()" /></label>
+    <label class="auth-label">Role<select id="authRole" class="field"><option>Farmer view</option><option>Buyer view</option><option>Company view</option><option>FPO view</option><option>Rural entrepreneur</option></select></label>
+    <button type="button" class="btn" style="width:100%;margin-top:16px;justify-content:center" onclick="signInUser()">Continue to AGRIGRAM →</button>
+  </div>
+</div>
+
+<!-- ADD LISTING MODAL -->
+<div id="modal" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="card" style="width:min(520px,100%);background:#ffffff">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Add Produce Listing</h2><button type="button" class="btn ghost" onclick="closeModal()">✕</button></div>
+    <div class="formgrid" style="margin-top:14px">
+      <label>Crop Name<input class="field" id="pname" maxlength="60" placeholder="e.g., Turmeric Finger" /></label>
+      <label>Category<select class="field" id="pcat"><option>Grains</option><option>Spices</option><option>Oilseeds</option><option>Commercial</option><option>Pulses</option><option>Fruits</option><option>Vegetables</option></select></label>
+      <label>Quantity<input class="field" id="pqty" maxlength="40" placeholder="e.g., 30 quintals" /></label>
+      <label>District<input class="field" id="pdistrict" maxlength="50" placeholder="e.g., Guntur" /></label>
+      <label class="wide">Expected Price (₹/quintal)<input class="field" id="pprice" maxlength="40" placeholder="e.g., ₹17,500 / quintal" /></label>
+    </div>
+    <button type="button" class="btn" style="margin-top:15px;width:100%;justify-content:center" onclick="saveListing()">Publish Listing with Google Buyer Links</button>
+  </div>
+</div>
+
+<!-- CROP DETAIL PREVIEW MODAL -->
+<div id="cropModal" class="modal-bg" onclick="if(event.target===this)closeCropModal()">
+  <div class="card" style="width:min(640px,100%);background:#ffffff;border-color:#a8dbb9">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div><span class="pill" id="cmTag">HARVEST GUIDE</span><h2 id="cmTitle" style="margin-top:6px">Crop Details</h2></div>
+      <button type="button" class="btn ghost" onclick="closeCropModal()">✕</button>
+    </div>
+    <div id="cmArt" style="background:#0d2217;border-radius:16px;padding:10px;border:1px solid #c6e2d1"></div>
+    <p id="cmDesc" class="muted" style="margin:12px 0"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" id="cmAskBtn">🤖 Ask AI Bot About This Crop</button>
+      <button type="button" class="btn secondary" onclick="closeCropModal();go('market')">₹ Compare Mandi &amp; Buyers</button>
+      <button type="button" class="btn ghost" onclick="closeCropModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= INTEGRATED GEMINI API KEY ================= */
+const _AI_KEY = '';
+
+/* ================= SAFE STORAGE HELPERS (ZERO SANDBOX CRASHES) ================= */
+function safeGet(store, key, fallback=null){
+  try{ return store.getItem(key) ?? fallback; }catch(e){ return fallback; }
+}
+function safeSet(store, key, val){
+  try{ store.setItem(key, val); }catch(e){}
+}
+function safeDel(store, key){
+  try{ store.removeItem(key); }catch(e){}
+}
+
+/* ================= UNIQUE SVG ID HELPER (FIXES DUPLICATE GRADIENT BUG) ================= */
+let _svgSeq = 0;
+function uniqueSvg(svgStr){
+  const suf = '_s' + (++_svgSeq);
+  const ids = [];
+  const withIds = svgStr.replace(/id="([^"]+)"/g, (_, id) => { ids.push(id); return `id="${id}${suf}"`; });
+  return ids.reduce((acc, id) => acc.split(`url(#${id})`).join(`url(#${id}${suf})`), withIds);
+}
+
+/* ================= SILENT UNDER-THE-HOOD PROTECTION ================= */
+const _SEC = (() => {
+  const IDLE_LIMIT_MS = 30 * 60 * 1000;
+  let lastActivity = Date.now(), loginFails = 0, lockUntil = 0, lastChatAt = 0;
+
+  function escapeHTML(str){
+    return String(str ?? '').replace(/[&<>"'`]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[ch]));
+  }
+  function safeHref(url){
+    try{ const u = new URL(url); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#'; }
+    catch(e){ return '#'; }
+  }
+  async function hashCredential(secret, salt){
+    try{
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('agrigram-v5::' + salt + '::' + secret));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }catch(e){
+      let h = 2166136261; const s = salt + secret;
+      for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    }
+  }
+  function randomToken(){
+    try{ const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+    catch(e){ return String(Date.now()); }
+  }
+  function canAttemptLogin(){ return Date.now() >= lockUntil; }
+  function recordLoginFail(){ loginFails++; if(loginFails >= 5){ lockUntil = Date.now() + 30000; loginFails = 0; } }
+  function resetLoginFails(){ loginFails = 0; lockUntil = 0; }
+  function allowChat(){ const now = Date.now(); if(now - lastChatAt < 320) return false; lastChatAt = now; return true; }
+
+  ['click','keydown','touchstart'].forEach(ev => window.addEventListener(ev, () => { lastActivity = Date.now(); }, {passive:true}));
+  setInterval(() => {
+    if(safeGet(sessionStorage,'agrigramSession') && (Date.now() - lastActivity > IDLE_LIMIT_MS)){
+      safeDel(sessionStorage,'agrigramSession');
+      document.getElementById('authScreen').style.display = 'flex';
+    }
+  }, 60000);
+
+  return { escapeHTML, safeHref, hashCredential, randomToken, canAttemptLogin, recordLoginFail, resetLoginFails, allowChat };
+})();
+
+/* ================= PERFORMANCE UTILITIES ================= */
+function debounce(fn, ms=130){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+async function fetchWithTimeout(url, options={}, timeoutMs=4000){
+  const ctrl = new AbortController();
+  const id = setTimeout(()=>ctrl.abort(), timeoutMs);
+  try{
+    const res = await fetch(url, {...options, signal:ctrl.signal, credentials:'omit', referrerPolicy:'no-referrer'});
+    clearTimeout(id);
+    return res;
+  }catch(err){ clearTimeout(id); throw err; }
+}
+
+/* ================= ANIMATED INDIVIDUAL CROP ARTWORK ================= */
+const CROP_ART = {
+  paddy: {
+    tag:'HARVEST GRAIN', title:'Paddy (Golden Rice Stalks)',
+    desc:'Official KMS 2026–27 MSP: ₹2,441/qtl (Common) & ₹2,461/qtl (Grade A). Popular AP & TS varieties: BPT-5204 Samba Mahsuri & RNR-15048 Telangana Sona.',
+    prompt:'Give complete Paddy cultivation, fertilizer, pest control and 2026-27 MSP guide',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#154032"/><stop offset="100%" stop-color="#0a1e16"/></linearGradient>
+        <linearGradient id="goldGrain" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff099"/><stop offset="55%" stop-color="#f2c449"/><stop offset="100%" stop-color="#b87c19"/></linearGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#pBg)"/>
+      <circle cx="255" cy="40" r="24" fill="#fae287" opacity=".25" class="anim-pulse"/>
+      <circle cx="255" cy="40" r="14" fill="#fde588" opacity=".88"/>
+      <ellipse cx="160" cy="176" rx="130" ry="18" fill="#1d6e73" opacity=".55"/>
+      <ellipse cx="160" cy="176" rx="95" ry="10" fill="#5ce0e0" opacity=".28" class="anim-pulse"/>
+      <g class="anim-sway">
+        <path d="M115,172 Q108,118 82,66" stroke="#76cc5c" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="82" cy="64" rx="10" ry="5" fill="url(#goldGrain)" transform="rotate(-40 82 64)"/>
+        <ellipse cx="90" cy="76" rx="10" ry="5" fill="url(#goldGrain)" transform="rotate(-25 90 76)"/>
+        <ellipse cx="75" cy="78" rx="9" ry="4.5" fill="url(#goldGrain)" transform="rotate(-55 75 78)"/>
+        <ellipse cx="97" cy="90" rx="10" ry="5" fill="url(#goldGrain)" transform="rotate(-20 97 90)"/>
+        <ellipse cx="83" cy="92" rx="9" ry="4.5" fill="url(#goldGrain)" transform="rotate(-50 83 92)"/>
+        <path d="M112,158 Q75,134 55,112" stroke="#53b358" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="anim-sway-d">
+        <path d="M160,175 Q162,112 168,42" stroke="#89de68" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="168" cy="42" rx="11" ry="5.5" fill="url(#goldGrain)" transform="rotate(10 168 42)"/>
+        <ellipse cx="158" cy="54" rx="11" ry="5" fill="url(#goldGrain)" transform="rotate(-25 158 54)"/>
+        <ellipse cx="177" cy="57" rx="11" ry="5" fill="url(#goldGrain)" transform="rotate(28 177 57)"/>
+        <ellipse cx="156" cy="70" rx="11" ry="5" fill="url(#goldGrain)" transform="rotate(-22 156 70)"/>
+        <ellipse cx="176" cy="73" rx="11" ry="5" fill="url(#goldGrain)" transform="rotate(25 176 73)"/>
+        <ellipse cx="158" cy="86" rx="10" ry="5" fill="url(#goldGrain)" transform="rotate(-18 158 86)"/>
+        <ellipse cx="174" cy="89" rx="10" ry="5" fill="url(#goldGrain)" transform="rotate(22 174 89)"/>
+      </g>
+      <g class="anim-sway">
+        <path d="M205,172 Q212,118 238,68" stroke="#76cc5c" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="238" cy="66" rx="10" ry="5" fill="url(#goldGrain)" transform="rotate(38 238 66)"/>
+        <ellipse cx="229" cy="79" rx="10" ry="5" fill="url(#goldGrain)" transform="rotate(20 229 79)"/>
+        <ellipse cx="244" cy="82" rx="9" ry="4.5" fill="url(#goldGrain)" transform="rotate(52 244 82)"/>
+        <ellipse cx="222" cy="93" rx="10" ry="5" fill="url(#goldGrain)" transform="rotate(16 222 93)"/>
+        <path d="M208,158 Q242,135 264,114" stroke="#53b358" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+      <circle cx="122" cy="52" r="3" fill="#fff3a8" class="anim-rise"/>
+      <circle cx="206" cy="48" r="2.8" fill="#fff3a8" class="anim-rise"/>
+    </svg>`
+  },
+  chilli: {
+    tag:'GI SPICE CROP', title:'Guntur Red Chilli (Teja / 334)',
+    desc:'GI-famous Guntur Red Chilli fetches ₹14,000–₹18,500/qtl. Drip irrigation, silver mulch & sticky traps protect against thrips & leaf curl.',
+    prompt:'How to manage Guntur Red Chilli leaf curl, thrips, mites and market rates?',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c1614"/><stop offset="100%" stop-color="#160a09"/></linearGradient>
+        <linearGradient id="redPep" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6247"/><stop offset="45%" stop-color="#e31b1b"/><stop offset="100%" stop-color="#850a0a"/></linearGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#cBg)"/>
+      <ellipse cx="160" cy="112" rx="92" ry="58" fill="#ff3b24" opacity=".18" class="anim-pulse"/>
+      <ellipse cx="160" cy="176" rx="105" ry="13" fill="#000" opacity=".38"/>
+      <g class="anim-bob">
+        <path d="M126,68 C154,60 198,86 238,144 C204,132 160,126 120,96 C108,86 112,72 126,68 Z" fill="url(#redPep)"/>
+        <path d="M116,74 C105,64 98,52 104,44" stroke="#62cc47" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="118" cy="76" rx="9" ry="5" fill="#4aa836" transform="rotate(-35 118 76)"/>
+        <path d="M98,108 C126,90 176,94 232,68 C210,114 166,144 114,142 C92,141 84,118 98,108 Z" fill="url(#redPep)"/>
+        <path d="M120,112 C152,102 184,96 208,84" stroke="#ff9f8a" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".75"/>
+        <path d="M92,120 C76,120 66,112 62,100" stroke="#76e056" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="94" cy="121" rx="10" ry="7" fill="#52b83b" transform="rotate(18 94 121)"/>
+        <path d="M132,148 C164,138 202,140 246,126 C224,158 182,172 140,168 C124,166 122,152 132,148 Z" fill="url(#redPep)"/>
+        <path d="M128,158 C116,158 109,154 105,146" stroke="#67cf4c" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+      <circle cx="148" cy="54" r="3.5" fill="#ffb86c" class="anim-rise"/>
+      <circle cx="212" cy="50" r="3" fill="#ff785a" class="anim-rise"/>
+      <circle cx="182" cy="42" r="2.5" fill="#ffe082" class="anim-rise"/>
+    </svg>`
+  },
+  turmeric: {
+    tag:'GOLDEN SPICE', title:'Nizamabad Turmeric Finger',
+    desc:'High-curcumin Nizamabad & Duggirala turmeric trades at ₹17,325–₹19,595/qtl. Steam-curing & polishing adds ₹1,500–₹2,500/qtl premium.',
+    prompt:'Give Nizamabad Turmeric cultivation, rhizome rot prevention, curing and mandi guide',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="tBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b290f"/><stop offset="100%" stop-color="#140f08"/></linearGradient>
+        <linearGradient id="turmSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd55a"/><stop offset="55%" stop-color="#e69517"/><stop offset="100%" stop-color="#965407"/></linearGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#tBg)"/>
+      <ellipse cx="160" cy="116" rx="95" ry="52" fill="#f5b427" opacity=".2" class="anim-pulse"/>
+      <g class="anim-sway">
+        <path d="M150,115 Q105,55 78,42 Q125,36 160,96 Z" fill="#3da35d"/>
+        <path d="M170,112 Q216,52 246,40 Q198,34 162,94 Z" fill="#5bc46a"/>
+      </g>
+      <ellipse cx="160" cy="174" rx="108" ry="13" fill="#000" opacity=".4"/>
+      <g class="anim-bob">
+        <rect x="86" y="106" width="102" height="30" rx="15" fill="url(#turmSkin)" transform="rotate(-14 137 121)"/>
+        <rect x="132" y="114" width="108" height="30" rx="15" fill="url(#turmSkin)" transform="rotate(14 186 129)"/>
+        <g stroke="#8c4b06" stroke-width="2" opacity=".55" fill="none">
+          <path d="M112,110 q4,12 0,24"/><path d="M134,106 q4,12 0,24"/>
+          <path d="M178,114 q-4,12 0,24"/><path d="M202,119 q-4,12 0,24"/>
+        </g>
+        <ellipse cx="110" cy="148" rx="22" ry="14" fill="#d97b0b" stroke="#ffe270" stroke-width="2.5"/>
+        <ellipse cx="110" cy="148" rx="14" ry="8.5" fill="#ff9f0a"/>
+        <ellipse cx="110" cy="148" rx="7" ry="4" fill="#ffd94a"/>
+      </g>
+      <circle cx="132" cy="70" r="3.5" fill="#ffe169" class="anim-rise"/>
+      <circle cx="192" cy="64" r="3" fill="#ffb92e" class="anim-rise"/>
+      <circle cx="164" cy="54" r="2.5" fill="#fff09c" class="anim-rise"/>
+    </svg>`
+  },
+  groundnut: {
+    tag:'OILSEED CROP', title:'Groundnut (Bold Pods)',
+    desc:'Official KMS 2026–27 MSP: ₹7,517/qtl. Apply Gypsum @ 200 kg/acre at flowering/pegging for plump oil-rich kernels.',
+    prompt:'Give Groundnut cultivation tips, gypsum dosage and 2026-27 MSP price',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e2919"/><stop offset="100%" stop-color="#12100a"/></linearGradient>
+        <linearGradient id="shellG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0d199"/><stop offset="60%" stop-color="#c99c57"/><stop offset="100%" stop-color="#87602a"/></linearGradient>
+        <linearGradient id="nutRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e37c4b"/><stop offset="100%" stop-color="#8c3718"/></linearGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#gBg)"/>
+      <ellipse cx="160" cy="172" rx="112" ry="14" fill="#000" opacity=".4"/>
+      <g class="anim-sway">
+        <ellipse cx="102" cy="72" rx="22" ry="12" fill="#4eb35d" transform="rotate(-25 102 72)"/>
+        <ellipse cx="218" cy="74" rx="22" ry="12" fill="#63c76e" transform="rotate(24 218 74)"/>
+      </g>
+      <g class="anim-bob">
+        <path d="M96,112 C90,94 114,82 132,94 C142,100 152,98 162,90 C180,78 206,92 198,112 C192,128 168,136 154,126 C144,120 136,122 126,130 C110,140 100,126 96,112 Z" fill="url(#shellG)" stroke="#755222" stroke-width="2"/>
+        <path d="M110,104 l16,14 M124,98 l16,14 M158,96 l18,16 M174,94 l14,14" stroke="#8c632d" stroke-width="1.6" opacity=".6"/>
+        <ellipse cx="136" cy="148" rx="20" ry="13" fill="url(#nutRed)" transform="rotate(-12 136 148)"/>
+        <ellipse cx="182" cy="148" rx="21" ry="13" fill="url(#nutRed)" transform="rotate(14 182 148)"/>
+        <ellipse cx="130" cy="144" rx="6" ry="2.5" fill="#ffb899" opacity=".7" transform="rotate(-12 130 144)"/>
+        <ellipse cx="176" cy="144" rx="6" ry="2.5" fill="#ffb899" opacity=".7" transform="rotate(14 176 144)"/>
+      </g>
+      <circle cx="158" cy="56" r="3" fill="#f5dc93" class="anim-rise"/>
+    </svg>`
+  },
+  cotton: {
+    tag:'FIBRE CROP', title:'Cotton (Long Staple Bolls)',
+    desc:'Official KMS 2026–27 MSP: ₹8,667/qtl (Long Staple) & ₹8,267/qtl (Medium). Use pheromone traps from Day 45 to stop Pink Bollworm.',
+    prompt:'Give Cotton Pink Bollworm control and 2026-27 MSP procurement guide',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ctBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#19333b"/><stop offset="100%" stop-color="#0b181d"/></linearGradient>
+        <radialGradient id="fluff" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e3f0ea"/><stop offset="100%" stop-color="#b6cfc4"/></radialGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#ctBg)"/>
+      <circle cx="160" cy="100" r="64" fill="#d9fff0" opacity=".12" class="anim-pulse"/>
+      <g class="anim-sway">
+        <path d="M160,185 Q156,148 160,115" stroke="#5e432b" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M158,154 Q112,140 94,116 Q128,118 158,142 Z" fill="#46a35e"/>
+        <path d="M162,150 Q208,136 226,112 Q192,114 162,138 Z" fill="#59ba6c"/>
+        <polygon points="160,126 116,104 134,132" fill="#6b4423"/>
+        <polygon points="160,126 204,104 186,132" fill="#543419"/>
+        <polygon points="160,130 144,106 176,106" fill="#7a4e29"/>
+        <g class="anim-bob">
+          <circle cx="136" cy="88" r="24" fill="url(#fluff)"/>
+          <circle cx="184" cy="88" r="24" fill="url(#fluff)"/>
+          <circle cx="160" cy="68" r="26" fill="url(#fluff)"/>
+          <circle cx="160" cy="96" r="25" fill="url(#fluff)"/>
+        </g>
+      </g>
+      <circle cx="96" cy="64" r="5" fill="#fff" opacity=".75" class="anim-rise"/>
+      <circle cx="228" cy="58" r="4.5" fill="#fff" opacity=".75" class="anim-rise"/>
+      <circle cx="195" cy="40" r="3.5" fill="#e8fff5" opacity=".8" class="anim-rise"/>
+    </svg>`
+  },
+  maize: {
+    tag:'HYBRID GRAIN', title:'Maize (Yellow Hybrid Corn)',
+    desc:'Official KMS 2026–27 MSP: ₹2,410/qtl (+56% margin over cost). Early Fall Armyworm scouting protects full cob filling.',
+    prompt:'Give Maize cultivation, Fall Armyworm management and 2026-27 MSP details',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1d3c24"/><stop offset="100%" stop-color="#0b1a0f"/></linearGradient>
+        <linearGradient id="cornGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f7be2d"/><stop offset="45%" stop-color="#ffea75"/><stop offset="100%" stop-color="#d48c11"/></linearGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#mBg)"/>
+      <ellipse cx="160" cy="176" rx="100" ry="13" fill="#000" opacity=".38"/>
+      <g class="anim-sway">
+        <ellipse cx="160" cy="96" rx="28" ry="58" fill="url(#cornGold)"/>
+        <g stroke="#b8710b" stroke-width="1.6" opacity=".55">
+          <line x1="146" y1="45" x2="146" y2="146"/><line x1="160" y1="39" x2="160" y2="152"/><line x1="174" y1="45" x2="174" y2="146"/>
+          <line x1="136" y1="64" x2="184" y2="64"/><line x1="133" y1="82" x2="187" y2="82"/><line x1="133" y1="100" x2="187" y2="100"/><line x1="136" y1="118" x2="184" y2="118"/>
+        </g>
+        <path d="M160,164 C118,154 96,118 92,76 C118,98 134,122 152,148 Z" fill="#4bb85b"/>
+        <path d="M160,164 C202,154 224,118 228,76 C202,98 186,122 168,148 Z" fill="#3b994c"/>
+        <path d="M160,168 C138,162 128,140 132,118 C148,136 156,148 160,168 Z" fill="#7be371"/>
+        <path d="M156,40 Q148,22 140,26 M160,38 Q162,20 170,24 M165,40 Q176,22 182,28" stroke="#f5d982" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </g>
+      <circle cx="115" cy="52" r="3" fill="#fff094" class="anim-rise"/>
+      <circle cx="206" cy="56" r="3" fill="#fff094" class="anim-rise"/>
+    </svg>`
+  },
+  pulses: {
+    tag:'PROTEIN PULSE', title:'Red Gram / Tur Dal',
+    desc:'Official KMS 2026–27 MSP: ₹8,450/qtl (Tur), ₹8,780/qtl (Moong), ₹8,200/qtl (Urad). Naturally fixes nitrogen in farm soil!',
+    prompt:'Give Red Gram Tur Dal, Moong and Urad MSP 2026-27 and cultivation tips',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="puBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e2d15"/><stop offset="100%" stop-color="#131409"/></linearGradient>
+        <linearGradient id="podG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8ae868"/><stop offset="100%" stop-color="#2e823d"/></linearGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#puBg)"/>
+      <ellipse cx="160" cy="172" rx="102" ry="13" fill="#000" opacity=".38"/>
+      <g class="anim-bob">
+        <path d="M84,92 C116,66 184,64 232,96 C204,118 134,124 84,92 Z" fill="url(#podG)"/>
+        <circle cx="122" cy="92" r="10" fill="#f2b830"/><circle cx="152" cy="90" r="11" fill="#ffc947"/>
+        <circle cx="182" cy="92" r="10" fill="#f2b830"/><circle cx="208" cy="96" r="8" fill="#e69f1e"/>
+        <ellipse cx="160" cy="148" rx="68" ry="22" fill="#824d1a"/>
+        <circle cx="128" cy="142" r="9" fill="#ffd24c"/><circle cx="148" cy="138" r="9" fill="#ffb82b"/>
+        <circle cx="168" cy="139" r="9" fill="#ffd24c"/><circle cx="188" cy="143" r="9" fill="#ffb82b"/>
+        <circle cx="158" cy="149" r="9" fill="#ffe175"/><circle cx="138" cy="149" r="8.5" fill="#f5a623"/>
+        <circle cx="178" cy="150" r="8.5" fill="#f5a623"/>
+      </g>
+      <circle cx="160" cy="54" r="3" fill="#ffe075" class="anim-rise"/>
+    </svg>`
+  },
+  mango: {
+    tag:'GI ORCHARD FRUIT', title:'Banaganapalle Mango',
+    desc:'GI-tagged Andhra & Telangana mangoes command high export & summer mandi prices. Fruit-fly traps & drip fertigation boost Grade-A fruit.',
+    prompt:'Give Mango orchard care, drip fertigation and fruit fly management tips',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mgBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c3314"/><stop offset="100%" stop-color="#111709"/></linearGradient>
+        <linearGradient id="mgFruit" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff7a33"/><stop offset="45%" stop-color="#ffc233"/><stop offset="100%" stop-color="#d9890b"/></linearGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#mgBg)"/>
+      <path d="M50,38 Q160,54 270,32" stroke="#6b4523" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <g class="anim-sway">
+        <path d="M148,44 Q110,60 88,92 Q128,84 152,52 Z" fill="#409e52"/>
+        <path d="M168,44 Q212,56 236,88 Q196,82 164,52 Z" fill="#57bd64"/>
+        <line x1="160" y1="44" x2="160" y2="70" stroke="#6b4523" stroke-width="3.5"/>
+        <path d="M160,68 C194,68 206,104 192,140 C182,164 154,174 134,158 C114,142 118,98 134,80 C142,71 150,68 160,68 Z" fill="url(#mgFruit)"/>
+        <ellipse cx="144" cy="104" rx="8" ry="18" fill="#fff2a6" opacity=".48" transform="rotate(14 144 104)"/>
+      </g>
+      <circle cx="212" cy="126" r="3" fill="#ffe580" class="anim-rise"/>
+    </svg>`
+  },
+  tomato: {
+    tag:'FRESH VEGETABLE', title:'Fresh Farm Tomato',
+    desc:'Madanapalle & Telangana hybrid tomatoes thrive with staking, drip fertigation, and polyhouse protection for year-round income.',
+    prompt:'Give Tomato cultivation, drip fertigation and blight prevention tips',
+    svg:`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="tmBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#331819"/><stop offset="100%" stop-color="#130a0a"/></linearGradient>
+        <radialGradient id="tomRed" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff7866"/><stop offset="55%" stop-color="#e6251e"/><stop offset="100%" stop-color="#8a0d0a"/></radialGradient>
+      </defs>
+      <rect width="320" height="200" rx="14" fill="url(#tmBg)"/>
+      <ellipse cx="160" cy="174" rx="108" ry="13" fill="#000" opacity=".4"/>
+      <g class="anim-bob">
+        <circle cx="198" cy="118" r="36" fill="url(#tomRed)"/>
+        <path d="M198,84 l-12,-8 l10,12 l-14,4 l14,2 l4,10 l4,-10 l14,-2 l-14,-4 l10,-12 Z" fill="#52bd48"/>
+        <circle cx="136" cy="118" r="46" fill="url(#tomRed)"/>
+        <ellipse cx="118" cy="102" rx="10" ry="16" fill="#ffb8ad" opacity=".48" transform="rotate(24 118 102)"/>
+        <path d="M136,75 l-16,-10 l12,15 l-18,5 l18,3 l6,13 l6,-13 l18,-3 l-18,-5 l12,-15 Z" fill="#63d154"/>
+        <circle cx="160" cy="118" r="3.5" fill="#d4fbff" opacity=".85" class="anim-pulse"/>
+        <circle cx="148" cy="136" r="2.8" fill="#d4fbff" opacity=".85" class="anim-pulse"/>
+      </g>
+    </svg>`
+  }
+};
+
+/* ================= INTEGRATED ANIMATED FARM SCENE ARTWORK (HERO + VILLAGE HUB) ================= */
+const SCENE_ART = {
+  drone: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#173d2c"/><stop offset="100%" stop-color="#0a1f16"/></linearGradient>
+      <linearGradient id="soilL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6e472b"/><stop offset="100%" stop-color="#3e2514"/></linearGradient>
+      <linearGradient id="soilR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4e301b"/><stop offset="100%" stop-color="#2a180c"/></linearGradient>
+      <linearGradient id="grassTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a8ef6d"/><stop offset="55%" stop-color="#4cb866"/><stop offset="100%" stop-color="#237944"/></linearGradient>
+      <linearGradient id="water1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#4fd8d8"/><stop offset="100%" stop-color="#2393a8"/></linearGradient>
+    </defs>
+    <rect width="420" height="260" rx="14" fill="url(#sky1)"/>
+    <polygon points="210,82 375,152 210,222 45,152" fill="url(#grassTop)"/>
+    <polygon points="45,152 210,222 210,248 45,178" fill="url(#soilL)"/>
+    <polygon points="375,152 210,222 210,248 375,178" fill="url(#soilR)"/>
+    <polygon points="210,96 340,151 312,163 182,108" fill="#82dc6a" opacity=".85"/>
+    <polygon points="170,113 300,168 272,180 142,125" fill="#5bc464" opacity=".9"/>
+    <polygon points="130,130 260,185 232,197 102,142" fill="#8de46e" opacity=".85"/>
+    <polygon points="195,103 212,110 118,150 101,143" fill="url(#water1)"/>
+    <g stroke="#d4ff8a" stroke-width="2" fill="none" stroke-linecap="round" class="anim-sway">
+      <path d="M160,126 l-4,-11 M160,126 l0,-13 M160,126 l5,-10"/>
+      <path d="M215,150 l-4,-11 M215,150 l0,-13 M215,150 l5,-10"/>
+      <path d="M265,142 l-4,-11 M265,142 l0,-13 M265,142 l5,-10"/>
+      <path d="M240,175 l-4,-11 M240,175 l0,-13 M240,175 l5,-10"/>
+    </g>
+    <g class="anim-bob">
+      <polygon points="210,66 155,142 265,142" fill="#7de8e0" opacity=".2" class="anim-pulse"/>
+      <g transform="translate(210,54)">
+        <line x1="-42" y1="-8" x2="42" y2="8" stroke="#dbeee2" stroke-width="4" stroke-linecap="round"/>
+        <line x1="-38" y1="10" x2="38" y2="-10" stroke="#9ecbb1" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="-42" cy="-10" rx="18" ry="4" fill="#c4f27b" class="anim-spin-soft"/>
+        <ellipse cx="42" cy="6" rx="18" ry="4" fill="#c4f27b" class="anim-spin-soft"/>
+        <ellipse cx="-38" cy="8" rx="16" ry="3.5" fill="#7de8e0" class="anim-spin-soft"/>
+        <ellipse cx="38" cy="-12" rx="16" ry="3.5" fill="#7de8e0" class="anim-spin-soft"/>
+        <polygon points="0,-10 20,0 0,10 -20,0" fill="#eef9f1"/>
+        <polygon points="-20,0 0,10 0,18 -20,8" fill="#5ea379"/>
+        <polygon points="20,0 0,10 0,18 20,8" fill="#2d6645"/>
+        <rect x="-8" y="12" width="16" height="8" rx="3" fill="#46c8d8"/>
+      </g>
+    </g>
+    <circle cx="355" cy="44" r="20" fill="#f7de88" opacity=".9"/>
+    <circle cx="355" cy="44" r="32" fill="#f7de88" opacity=".22" class="anim-pulse"/>
+  </svg>`,
+
+  tractor: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgT" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#193b2a"/><stop offset="100%" stop-color="#0b1d14"/></linearGradient>
+      <linearGradient id="furrow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5a34"/><stop offset="100%" stop-color="#523219"/></linearGradient>
+      <linearGradient id="hood" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9bf067"/><stop offset="100%" stop-color="#2e8c4b"/></linearGradient>
+    </defs>
+    <rect width="420" height="260" rx="14" fill="url(#bgT)"/>
+    <polygon points="210,92 380,162 210,232 40,162" fill="url(#furrow)"/>
+    <polygon points="40,162 210,232 210,252 40,182" fill="#472a15"/>
+    <polygon points="380,162 210,232 210,252 380,182" fill="#2d190b"/>
+    <polygon points="210,92 380,162 315,188 145,118" fill="#43a85c"/>
+    <g stroke="#3d2310" stroke-width="3" opacity=".7">
+      <line x1="120" y1="138" x2="275" y2="202"/><line x1="95" y1="148" x2="250" y2="212"/><line x1="70" y1="158" x2="225" y2="222"/>
+    </g>
+    <g transform="translate(155,78)" class="anim-chug">
+      <ellipse cx="52" cy="86" rx="68" ry="20" fill="#000" opacity=".32"/>
+      <ellipse cx="22" cy="64" rx="22" ry="28" fill="#18221c" stroke="#3c4d42" stroke-width="3"/>
+      <ellipse cx="22" cy="64" rx="11" ry="14" fill="#f4d78a"/>
+      <polygon points="10,4 58,-12 72,8 24,24" fill="#c4f27b"/>
+      <polygon points="10,4 24,24 24,58 10,38" fill="#7be0e8" opacity=".82"/>
+      <polygon points="24,24 72,8 72,44 24,58" fill="#4fb4c4" opacity=".78"/>
+      <polygon points="48,30 105,12 120,26 63,44" fill="url(#hood)"/>
+      <polygon points="63,44 120,26 120,54 63,72" fill="#1f6b39"/>
+      <polygon points="48,30 63,44 63,72 48,58" fill="#40a85b"/>
+      <rect x="88" y="-2" width="6" height="24" rx="2" fill="#cfe2d6"/>
+      <circle cx="91" cy="-10" r="5" fill="#d9ece0" opacity=".45" class="anim-rise"/>
+      <ellipse cx="104" cy="62" rx="14" ry="18" fill="#18221c" stroke="#3c4d42" stroke-width="2.5"/>
+      <ellipse cx="104" cy="62" rx="6" ry="8" fill="#f4d78a"/>
+      <circle cx="118" cy="36" r="5" fill="#fff6b8" class="anim-pulse"/>
+    </g>
+  </svg>`,
+
+  greenhouse: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#143a35"/><stop offset="100%" stop-color="#081a15"/></linearGradient>
+      <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a8f5ef" stop-opacity=".55"/><stop offset="100%" stop-color="#35a198" stop-opacity=".22"/></linearGradient>
+      <linearGradient id="solar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2b67b0"/><stop offset="100%" stop-color="#153566"/></linearGradient>
+    </defs>
+    <rect width="420" height="260" rx="14" fill="url(#bgG)"/>
+    <polygon points="210,88 378,158 210,228 42,158" fill="#296e47"/>
+    <polygon points="42,158 210,228 210,248 42,178" fill="#1b462e"/>
+    <polygon points="378,158 210,228 210,248 378,178" fill="#11301f"/>
+    <polygon points="150,148 250,108 268,116 168,156" fill="#7fe36d"/>
+    <polygon points="182,162 282,122 300,130 200,170" fill="#a2f078"/>
+    <polygon points="120,138 240,88 320,122 200,172" fill="url(#glass)" stroke="#8ef2e8" stroke-width="1.5"/>
+    <polygon points="120,138 200,172 200,132 160,96 120,102" fill="url(#glass)" stroke="#8ef2e8" stroke-width="1.5"/>
+    <polygon points="200,172 320,122 320,86 280,52 160,96 200,132" fill="url(#glass)" stroke="#8ef2e8" stroke-width="1.5"/>
+    <line x1="160" y1="96" x2="280" y2="52" stroke="#d5fffb" stroke-width="2.5"/>
+    <g transform="translate(68,125)">
+      <polygon points="0,12 42,-6 62,8 20,26" fill="url(#solar)" stroke="#9cd4ff" stroke-width="1.5"/>
+      <line x1="14" y1="6" x2="34" y2="20" stroke="#9cd4ff" stroke-width="1"/>
+      <line x1="28" y1="0" x2="48" y2="14" stroke="#9cd4ff" stroke-width="1"/>
+      <line x1="30" y1="22" x2="30" y2="42" stroke="#cfe5d7" stroke-width="4"/>
+    </g>
+    <circle cx="95" cy="48" r="28" fill="#f7dd7e" opacity=".2" class="anim-pulse"/>
+    <circle cx="95" cy="48" r="18" fill="#f7dd7e"/>
+  </svg>`,
+
+  silo: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgM" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#17303d"/><stop offset="100%" stop-color="#09171d"/></linearGradient>
+      <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#90b2a5"/><stop offset="45%" stop-color="#e3f4ec"/><stop offset="100%" stop-color="#527467"/></linearGradient>
+    </defs>
+    <rect width="420" height="260" rx="14" fill="url(#bgM)"/>
+    <polygon points="210,96 380,166 210,234 40,166" fill="#244a38"/>
+    <polygon points="40,166 210,234 210,250 40,182" fill="#163024"/>
+    <polygon points="380,166 210,234 210,250 380,182" fill="#0e2118"/>
+    <g transform="translate(105,52)">
+      <rect x="0" y="24" width="56" height="86" fill="url(#metal)"/>
+      <ellipse cx="28" cy="110" rx="28" ry="11" fill="#5e8274"/>
+      <path d="M0,24 L28,0 L56,24 Z" fill="#c4f27b"/>
+      <ellipse cx="28" cy="24" rx="28" ry="10" fill="#a2de6f"/>
+    </g>
+    <g transform="translate(172,38)">
+      <rect x="0" y="24" width="60" height="96" fill="url(#metal)"/>
+      <ellipse cx="30" cy="120" rx="30" ry="12" fill="#5e8274"/>
+      <path d="M0,24 L30,-2 L60,24 Z" fill="#7de8e0"/>
+      <ellipse cx="30" cy="24" rx="30" ry="11" fill="#58c7c2"/>
+    </g>
+    <g transform="translate(232,126)" class="anim-chug">
+      <polygon points="0,16 56,-6 82,6 26,28" fill="#f0faf4"/>
+      <polygon points="0,16 26,28 26,56 0,44" fill="#a8d8bd"/>
+      <polygon points="26,28 82,6 82,34 26,56" fill="#6aa887"/>
+      <polygon points="82,16 104,7 104,34 82,42" fill="#c4f27b"/>
+      <circle cx="18" cy="54" r="8" fill="#141e18"/><circle cx="64" cy="46" r="8" fill="#141e18"/><circle cx="94" cy="36" r="7" fill="#141e18"/>
+    </g>
+  </svg>`,
+
+  drip: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#13382c"/><stop offset="100%" stop-color="#081a14"/></linearGradient>
+    </defs>
+    <rect width="420" height="260" rx="14" fill="url(#bgD)"/>
+    <polygon points="210,86 375,154 210,222 45,154" fill="#569e50"/>
+    <polygon points="45,154 210,222 210,250 45,182" fill="#6b4428"/>
+    <polygon points="375,154 210,222 210,250 375,182" fill="#472b17"/>
+    <line x1="110" y1="130" x2="295" y2="206" stroke="#1c2722" stroke-width="5"/>
+    <line x1="165" y1="108" x2="345" y2="182" stroke="#1c2722" stroke-width="5"/>
+    <g fill="#64e6f5" class="anim-drip">
+      <circle cx="155" cy="152" r="5"/><circle cx="215" cy="176" r="5"/><circle cx="270" cy="198" r="5"/>
+      <circle cx="215" cy="132" r="5"/><circle cx="275" cy="156" r="5"/>
+    </g>
+    <g>
+      <ellipse cx="155" cy="134" rx="16" ry="10" fill="#a2f070"/>
+      <ellipse cx="215" cy="158" rx="18" ry="11" fill="#8ee6a6"/>
+      <ellipse cx="272" cy="178" rx="16" ry="10" fill="#c4f27b"/>
+      <ellipse cx="220" cy="116" rx="16" ry="10" fill="#9cf070"/>
+    </g>
+    <g transform="translate(295,62)">
+      <rect x="-3" y="22" width="6" height="58" fill="#d8eee0"/>
+      <polygon points="0,0 24,10 0,20 -24,10" fill="#7de8e0"/>
+      <polygon points="-24,10 0,20 0,30 -24,20" fill="#2d9491"/>
+      <polygon points="24,10 0,20 0,30 24,20" fill="#1e6664"/>
+      <g class="anim-pulse">
+        <path d="M-20,-10 A28,28 0 0,1 20,-10" fill="none" stroke="#c4f27b" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M-32,-20 A44,44 0 0,1 32,-20" fill="none" stroke="#8ee6a6" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>`,
+
+  spices: `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a1e18"/><stop offset="100%" stop-color="#140c0a"/></linearGradient>
+      <linearGradient id="crateL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c98e4b"/><stop offset="100%" stop-color="#7d5022"/></linearGradient>
+      <linearGradient id="crateR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9c682e"/><stop offset="100%" stop-color="#573512"/></linearGradient>
+    </defs>
+    <rect width="420" height="260" rx="14" fill="url(#bgS)"/>
+    <polygon points="210,104 375,172 210,236 45,172" fill="#2d4c33"/>
+    <polygon points="45,172 210,236 210,252 45,188" fill="#1a311f"/>
+    <polygon points="375,172 210,236 210,252 375,188" fill="#122416"/>
+    <g transform="translate(88,92)">
+      <polygon points="55,0 110,24 55,48 0,24" fill="#d92b2b"/>
+      <ellipse cx="42" cy="18" rx="16" ry="7" fill="#ff4238" transform="rotate(-18 42 18)"/>
+      <ellipse cx="64" cy="24" rx="17" ry="7" fill="#ff5c47" transform="rotate(14 64 24)"/>
+      <ellipse cx="52" cy="30" rx="15" ry="6" fill="#e61f1f"/>
+      <polygon points="0,24 55,48 55,96 0,72" fill="url(#crateL)"/>
+      <polygon points="110,24 55,48 55,96 110,72" fill="url(#crateR)"/>
+    </g>
+    <g transform="translate(215,98)">
+      <polygon points="55,0 110,24 55,48 0,24" fill="#f0a21a"/>
+      <rect x="25" y="12" width="32" height="10" rx="5" fill="#ffd24c" transform="rotate(15 25 12)"/>
+      <rect x="48" y="18" width="34" height="10" rx="5" fill="#ffb82b" transform="rotate(-14 48 18)"/>
+      <polygon points="0,24 55,48 55,96 0,72" fill="url(#crateL)"/>
+      <polygon points="110,24 55,48 55,96 110,72" fill="url(#crateR)"/>
+    </g>
+    <g class="anim-bob">
+      <rect x="130" y="24" width="160" height="32" rx="16" fill="#142e20" stroke="#f4d78a" stroke-width="1.5"/>
+      <text x="210" y="45" text-anchor="middle" fill="#f4d78a" font-size="12" font-weight="800" font-family="sans-serif">GI EXPORT QUALITY</text>
+    </g>
+  </svg>`
+};
+
+/* ================= OFFICIAL AP, TS & CENTRAL GOVERNMENT PORTALS ================= */
+const GOVT_PORTALS = [
+  {state:'AP', name:'Annadata Sukhibhava (AP)', dept:'Dept. of Agriculture, Govt. of AP', benefit:'₹20,000/year DBT support (₹14,000 State + ₹6,000 PM-KISAN) for landholding & tenant farmers.', helpline:'155251 / 1902', url:'https://annadathasukhibhava.ap.gov.in', tag:'DBT SCHEME'},
+  {state:'AP', name:'AP e-Panta / e-Crop Portal', dept:'Karshak AP Agriculture', benefit:'Geo-tagged digital crop booking, acknowledgement slip & mandatory verification for MSP & insurance.', helpline:'155251', url:'https://karshak.ap.gov.in/ecrop/', tag:'CROP BOOKING'},
+  {state:'AP', name:'Meebhoomi AP Land Records', dept:'Revenue Dept., Govt. of AP', benefit:'Free online Adangal / Pahani, ROR-1B, FMB sketch, Village Map & Aadhaar land seeding check.', helpline:'1902', url:'https://meebhoomi.ap.gov.in', tag:'LAND RECORDS'},
+  {state:'AP', name:'AP AGROS (Mechanization)', dept:'AP State Agro Industries Corp.', benefit:'Subsidized tractors, power tillers, agri-drones, organic inputs & Custom Hiring Centers (CHC).', helpline:'0866-2474814', url:'https://www.apagros.org', tag:'MACHINERY'},
+  {state:'AP', name:'AP Official State Portal', dept:'Government of Andhra Pradesh', benefit:'Directory of AP Agriculture, Horticulture, Fisheries, Marketing & Rythu Seva Kendra updates.', helpline:'1902', url:'https://www.ap.gov.in', tag:'STATE PORTAL'},
+
+  {state:'TS', name:'Rythu Bharosa Telangana', dept:'Agriculture & Co-op Dept., TS', benefit:'₹12,000/acre/year direct investment assistance for seeds, fertilizers & seasonal cultivation.', helpline:'1800-425-1110', url:'https://rythubharosa.telangana.gov.in', tag:'DBT SCHEME'},
+  {state:'TS', name:'Bhu Bharati Land Records (TS)', dept:'Revenue Dept., Govt. of Telangana', benefit:'Official Pahani, ROR-1B, Bhudhaar ID, mutation & land record verification (replaced Dharani).', helpline:'1800-425-1110', url:'https://bhubharati.telangana.gov.in', tag:'LAND RECORDS'},
+  {state:'TS', name:'Telangana Agri Marketing', dept:'Dept. of Agricultural Marketing, TS', benefit:'Single Trading License, daily mandi yard arrivals, wholesale prices & e-AgriMarket services.', helpline:'040-23383520', url:'https://eagrimarket.telangana.gov.in', tag:'MANDI & TRADE'},
+  {state:'TS', name:'Telangana Horticulture Dept.', dept:'Dept. of Horticulture, TS', benefit:'Drip/sprinkler micro-irrigation, Oil Palm Mission subsidies, polyhouse & fruit orchard schemes.', helpline:'040-23232959', url:'https://horticulture.tg.nic.in', tag:'HORTICULTURE'},
+  {state:'TS', name:'TS Agri OLMS & Rythu Bima Info', dept:'Dept. of Agriculture, Govt. of TS', benefit:'Seed/fertilizer/pesticide licensing + ₹5 Lakh Rythu Bima Group Life Insurance (18–59 yrs).', helpline:'040-23383520', url:'https://agriolms.telangana.gov.in', tag:'LICENSES & BIMA'},
+
+  {state:'IN', name:'PM-KISAN Samman Nidhi', dept:'Ministry of Agriculture, GoI', benefit:'₹6,000/year in 3 equal ₹2,000 DBT installments, e-KYC & beneficiary payment status.', helpline:'155261 / 1800-11-5526', url:'https://pmkisan.gov.in', tag:'CENTRAL DBT'},
+  {state:'IN', name:'PMFBY Crop Insurance', dept:'Pradhan Mantri Fasal Bima Yojana', benefit:'Low-premium crop insurance against drought, flood, hailstorm, cyclone & post-harvest loss.', helpline:'14447', url:'https://pmfby.gov.in', tag:'INSURANCE'},
+  {state:'IN', name:'PM-KUSUM Solar Pump Portal', dept:'Ministry of New & Renewable Energy', benefit:'30% to 50% government subsidy for standalone solar irrigation pumps & grid-connected solar.', helpline:'1800-180-3333', url:'https://pmkusum.mnre.gov.in', tag:'SOLAR SUBSIDY'},
+  {state:'IN', name:'e-NAM National Agri Market', dept:'SFAC / Ministry of Agriculture', benefit:'Pan-India electronic trading portal connecting AP & TS APMC mandis for live transparent prices.', helpline:'1800-270-0224', url:'https://enam.gov.in/web/dashboard/trade-data', tag:'LIVE MANDI'},
+  {state:'IN', name:'Agri-Machinery DBT (SMAM)', dept:'Mechanization Division, GoI', benefit:'Direct Benefit Transfer subsidy for tractors, combine harvesters, rotavators & Kisan drones.', helpline:'1800-180-1551', url:'https://agrimachinery.nic.in', tag:'SMAM SUBSIDY'}
+];
+
+let portalFilterState = 'all';
+function setPortalFilter(st, btn){
+  portalFilterState = st;
+  document.querySelectorAll('.portal-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderPortals();
+}
+function renderPortals(){
+  const q = (document.getElementById('portalSearch')?.value || '').toLowerCase().trim();
+  const box = document.getElementById('portalsGrid');
+  const list = GOVT_PORTALS.map((p, realIdx) => ({p, realIdx})).filter(({p}) =>
+    (portalFilterState==='all' || p.state===portalFilterState) &&
+    (!q || (p.name+' '+p.dept+' '+p.benefit+' '+p.tag+' '+p.state).toLowerCase().includes(q))
+  );
+  if(!list.length){
+    box.innerHTML = '<div class="card" style="grid-column:1/-1"><h3>No matching government portal found</h3><p class="muted">Try clearing your search filter.</p></div>';
+    return;
+  }
+  box.innerHTML = list.map(({p, realIdx}) => {
+    const pillClass = p.state==='AP' ? 'pill' : (p.state==='TS' ? 'pill purple' : 'pill cyan');
+    const stateLabel = p.state==='AP' ? 'ANDHRA PRADESH' : (p.state==='TS' ? 'TELANGANA' : 'CENTRAL GOVT');
+    return `
+      <article class="card portal-card">
+        <div>
+          <div class="portal-meta">
+            <span class="${pillClass}">${stateLabel}</span>
+            <span class="pill gold">${_SEC.escapeHTML(p.tag)}</span>
+          </div>
+          <h3 style="margin-top:10px">${_SEC.escapeHTML(p.name)}</h3>
+          <small style="color:var(--green);font-weight:600;display:block;margin-bottom:6px">${_SEC.escapeHTML(p.dept)}</small>
+          <p class="muted">${_SEC.escapeHTML(p.benefit)}</p>
+          <div class="portal-hl">📞 Helpline: ${_SEC.escapeHTML(p.helpline)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <a class="btn" style="flex:1;justify-content:center" target="_blank" rel="noopener noreferrer" href="${_SEC.safeHref(p.url)}">Open Official Portal ↗</a>
+          <button type="button" class="btn ghost" style="padding:8px 10px" onclick="askAboutPortal(${realIdx})">🤖 Info</button>
+        </div>
+      </article>`;
+  }).join('');
+}
+const debouncedPortalFilter = debounce(renderPortals, 120);
+function askAboutPortal(realIdx){ const p = GOVT_PORTALS[realIdx]; if(!p) return; go('chatbot'); quick('Explain benefits, eligibility and documents for ' + p.name); }
+function askPortalBot(){ go('chatbot'); quick('Compare AP Annadata Sukhibhava and TS Rythu Bharosa schemes and documents needed'); }
+
+/* ================= VILLAGE HUB WITH INTEGRATED ANIMATED SCENES ================= */
+const VILLAGE_ITEMS = [
+  {title:'Soil Testing Lab & Drip Irrigation', desc:'Check NPK, pH & micro-irrigation drip systems to save 50% water & fertilizer cost.', scene:'drip', search:'soil testing lab krishi vigyan kendra drip irrigation', btn:'📍 Locate Labs & Drip Dealers ↗', url:'https://www.google.com/maps/search/soil+testing+laboratory+agriculture+near+me'},
+  {title:'Cold Storage & Grain Silos', desc:'Preserve Guntur chilli, turmeric & grains safely to earn peak off-season mandi prices.', scene:'silo', search:'cold storage warehouse grain silo chilli turmeric', btn:'📍 Find Cold Storages ↗', url:'https://www.google.com/maps/search/cold+storage+for+farmers+Andhra+Pradesh+Telangana'},
+  {title:'Tractor & Machinery Custom Hiring', desc:'Book subsidized tractors, rotavators & combine harvesters via local CHC & AP AGROS.', scene:'tractor', search:'tractor rental machinery custom hiring center chc', btn:'📍 Find CHC Centers ↗', url:'https://www.google.com/maps/search/custom+hiring+center+agriculture+machinery+near+me'},
+  {title:'Solar Pump & Polyhouse Subsidy', desc:'Explore PM-KUSUM solar irrigation pumps & climate-controlled horticulture greenhouses.', scene:'greenhouse', search:'solar pump polyhouse greenhouse subsidy pm kusum', btn:'☀️ PM-KUSUM Portal ↗', url:'https://pmkusum.mnre.gov.in'},
+  {title:'Precision Agri-Drone Spraying', desc:'Cover 1 acre in 7 minutes with uniform mist spraying and zero chemical exposure.', scene:'drone', search:'agri drone sprayer precision farming rental', btn:'🔍 Find Agri-Drone Services ↗', url:'https://www.google.com/search?q=agriculture+drone+spraying+service+Andhra+Pradesh+Telangana'},
+  {title:'FPO, Grading & APMC Mandi Yards', desc:'Connect with Farmer Producer Organizations & GI spice grading yards for direct bulk sales.', scene:'spices', search:'fpo cooperative apmc mandi rythu seva kendra grading', btn:'📍 Nearest APMC Mandi ↗', url:'https://www.google.com/maps/search/APMC+agricultural+market+yard+near+me'}
+];
+
+function renderVillageHub(){
+  document.getElementById('villagecards').innerHTML = VILLAGE_ITEMS.map(v => `
+    <article class="card village-card villageitem" data-search="${_SEC.escapeHTML(v.search)}">
+      <div class="v-banner">${uniqueSvg(SCENE_ART[v.scene])}</div>
+      <div class="v-body">
+        <div>
+          <h3>${_SEC.escapeHTML(v.title)}</h3>
+          <p class="muted">${_SEC.escapeHTML(v.desc)}</p>
+        </div>
+        <a class="btn google" style="margin-top:12px;justify-content:center" target="_blank" rel="noopener noreferrer" href="${_SEC.safeHref(v.url)}">${_SEC.escapeHTML(v.btn)}</a>
+      </div>
+    </article>`).join('');
+}
+
+/* ================= HERO SCENE, LIVE TICKER & OVERVIEW CROPS STRIP ================= */
+function renderHomeVisuals(){
+  document.getElementById('heroFarmArt').innerHTML = uniqueSvg(SCENE_ART.drone);
+
+  const stripItems = [
+    ['paddy','Paddy (Rice)','₹2,441–₹2,461/qtl'],
+    ['chilli','Red Chilli','₹14k–₹18.5k/qtl'],
+    ['turmeric','Turmeric','₹17.3k–₹19.6k/qtl'],
+    ['cotton','Cotton','₹8,667/qtl'],
+    ['groundnut','Groundnut','₹7,517/qtl'],
+    ['maize','Maize','₹2,410/qtl']
+  ];
+  document.getElementById('homeCropStrip').innerHTML = stripItems.map(([k,label,price]) => `
+    <div class="card crop-mini" onclick="openCropModal('${k}')">
+      <div class="mini-stage">${uniqueSvg(CROP_ART[k].svg)}</div>
+      <b>${_SEC.escapeHTML(label)}</b>
+      <small>${_SEC.escapeHTML(price)}</small>
+    </div>`).join('');
+
+  const ticks = [
+    '🌾 Paddy (Common MSP): <b>₹2,441/qtl</b>',
+    '🌾 Paddy (Grade A MSP): <b>₹2,461/qtl</b>',
+    '🌶️ Guntur Chilli Yard: <b>₹14,000–₹18,500/qtl</b>',
+    '🟡 Nizamabad Turmeric: <b>₹17,325–₹19,595/qtl</b>',
+    '☁️ Cotton Long Staple MSP: <b>₹8,667/qtl</b>',
+    '🥜 Groundnut MSP: <b>₹7,517/qtl</b>',
+    '🌽 Maize MSP: <b>₹2,410/qtl</b>',
+    '🫘 Tur / Arhar MSP: <b>₹8,450/qtl</b>',
+    '🏛️ AP Annadata Sukhibhava: <b>₹20,000/yr</b>',
+    '🌱 TS Rythu Bharosa: <b>₹12,000/acre/yr</b>'
+  ];
+  const html = ticks.map(t => `<span class="tick-item">${t}</span>`).join('');
+  document.getElementById('mspTicker').innerHTML = html + html;
+}
+
+function openCropModal(key){
+  const item = CROP_ART[key];
+  if(!item) return;
+  document.getElementById('cmTag').textContent = item.tag;
+  document.getElementById('cmTitle').textContent = item.title;
+  document.getElementById('cmArt').innerHTML = uniqueSvg(item.svg);
+  document.getElementById('cmDesc').textContent = item.desc;
+  document.getElementById('cmAskBtn').onclick = () => { closeCropModal(); go('chatbot'); quick(item.prompt); };
+  document.getElementById('cropModal').classList.add('open');
+}
+function closeCropModal(){ document.getElementById('cropModal').classList.remove('open'); }
+
+/* ================= TRILINGUAL TRANSLATIONS (EN / TE / HI) ================= */
+let LANG = safeGet(localStorage, 'agri_lang', 'en');
+const I18N = {
+  en: {
+    tagline:'GROW TOGETHER', workspace:'WORKSPACE',
+    nav_home:'Overview', nav_portals:'AP & TS Portals', nav_bot:'AI Crop Bot', nav_weather:'Live Weather', nav_market:'Crops & Buyers', nav_supply:'Supply Chain', nav_village:'Village Hub',
+    side_title:'Connected Agri Economy', side_desc:'AP & TS Govt Portals, Live Weather, Real 2026–27 MSP & AI Crop Guidance.',
+    signout:'Sign out', hero_eyebrow:'THE CONNECTED AP & TS RURAL ECONOMY',
+    hero_title:'Good things grow<br>when we grow together.',
+    hero_sub:'Official Andhra Pradesh & Telangana Government Farmer Portals, real-time district weather, official 2026–27 MSP & mandi rates, direct Google buyers, and multilingual AI crop guidance.',
+    btn_portals:'🏛️ AP & TS Govt Portals', btn_bot:'Ask AGRIGRAM AI Bot ↗', btn_crops:'🌶️ Crops & Buyers',
+    quick_gov_title:'Andhra Pradesh & Telangana Govt Portals',
+    live_wx_tag:'LIVE REAL-TIME FARM WEATHER', why_agri:'Essential Farmer Services', choose_srv:'Fast tools',
+    card_crop_t:'Crop Science & AI Guide', card_crop_p:'Ask in Telugu, Hindi or English about paddy, chilli, cotton, schemes, soil health & pests.',
+    card_buy_t:'Direct Google Buyers', card_buy_p:'Compare official 2026–27 MSP & mandi prices and contact verified wholesale buyers directly.',
+    card_wx_t:'5-Day Agro Forecast', card_wx_p:'Real temperature, rain probability, humidity & spray/irrigation alerts for AP & TS districts.',
+    open_chat:'Open AI Bot', find_buyers:'Contact Buyers', open_wx:'Full Weather',
+    msp_watch:'Real Crop Prices (MSP 2026–27)', portals_title:'Andhra Pradesh & Telangana Government Portals',
+    bot_eyebrow:'LIVE MULTILINGUAL AGRONOMY & SCHEME ASSISTANT',
+    bot_title:'AGRIGRAM AI Crop & Agriculture Bot', bot_sub:'Live AI + instant agronomy engine in English, Telugu (తెలుగు), or Hindi (हिन्दी) on AP/TS government portals, crops, pests & MSP.',
+    send:'Send', bot_topics:'Deep Agriculture & Scheme Knowledge', bot_tap:'Tap any topic below for instant detailed guidance:',
+    mkt_title:'Fresh Crops, Real Prices & Direct Buyers', float_btn:'Ask AGRIGRAM AI',
+    auth_eyebrow:'WELCOME TO AGRIGRAM', auth_title:'Sign in to AGRIGRAM AI',
+    bot_welcome:'Namaste! I am AGRIGRAM AI Bot. Ask me about AP Annadata Sukhibhava, TS Rythu Bharosa & Bhu Bharati, Paddy, Chilli, Cotton, Turmeric, Pest Control, Soil Health/NPK, Drip Irrigation, or 2026–27 MSP!',
+    chips:['AP Annadata Sukhibhava','TS Rythu Bharosa','Meebhoomi & Bhu Bharati','Paddy BPH & MSP','Guntur Chilli Pests','Cotton Pink Bollworm','Turmeric Curing','Natural Farming','PM-KUSUM & KCC'],
+    prompts:[
+      ['🏛️ AP Schemes: Annadata Sukhibhava, e-Panta & Meebhoomi','Explain AP Annadata Sukhibhava, e-Panta e-Crop and Meebhoomi portal benefits'],
+      ['🌱 TS Schemes: Rythu Bharosa, Rythu Bima & Bhu Bharati','Explain TS Rythu Bharosa, Rythu Bima and Bhu Bharati portal benefits'],
+      ['🌾 Paddy: Sowing, NPK, BPH Pest & 2026–27 MSP','Give complete Paddy cultivation, fertilizer, pest control and 2026-27 MSP guide'],
+      ['🌶️ Guntur Red Chilli: Leaf Curl, Thrips & Mandi Rates','How to manage Guntur Red Chilli leaf curl, thrips, mites and market rates?'],
+      ['☁️ Cotton & 🟡 Turmeric: Yield, Pests & Curing Guide','Give Cotton Pink Bollworm control and Nizamabad Turmeric curing & mandi guide'],
+      ['🧪 Soil Testing, Natural Farming (Jeevamrutham) & Drip','Explain soil health card, Jeevamrutham natural farming and drip irrigation subsidies'],
+      ['☀️ Central Schemes: PM-KISAN, PMFBY Insurance & KCC','Explain PM-KISAN, PMFBY crop insurance, PM-KUSUM solar pump and KCC loan']
+    ]
+  },
+  te: {
+    tagline:'కలిసి ఎదుగుదాం', workspace:'విభాగాలు',
+    nav_home:'హోమ్', nav_portals:'AP & TS పోర్టల్స్', nav_bot:'AI పంట బాట్', nav_weather:'లైవ్ వాతావరణం', nav_market:'పంటలు & బయ్యర్లు', nav_supply:'సరఫరా చైన్', nav_village:'గ్రామ కేంద్రం',
+    side_title:'డిజిటల్ వ్యవసాయ నెట్‌వర్క్', side_desc:'AP & TS పోర్టల్స్, లైవ్ వాతావరణం, 2026–27 MSP & తెలుగు AI.',
+    signout:'సైన్ అవుట్', hero_eyebrow:'అనుసంధానిత AP & TS గ్రామీణ ఆర్థిక వ్యవస్థ',
+    hero_title:'మనమంతా కలిసి ఎదిగితేనే<br>మంచి పంటలు పండుతాయి.',
+    hero_sub:'ఆంధ్రప్రదేశ్ & తెలంగాణ అధికారిక రైతు పోర్టల్స్, లైవ్ వాతావరణం, 2026–27 MSP ధరలు, గూగుల్ బయ్యర్లు మరియు తెలుగు/హిందీ/ఇంగ్లీష్ AI సలహాలు.',
+    btn_portals:'🏛️ AP & TS ప్రభుత్వ పోర్టల్స్', btn_bot:'AGRIGRAM AI బాట్ అడగండి ↗', btn_crops:'🌶️ పంటలు & ధరలు',
+    quick_gov_title:'ఆంధ్రప్రదేశ్ & తెలంగాణ ప్రభుత్వ రైతు పోర్టల్స్',
+    live_wx_tag:'ప్రస్తుత లైవ్ వాతావరణ సమాచారం', why_agri:'ముఖ్యమైన రైతు సేవలు', choose_srv:'సేవను ఎంచుకోండి',
+    card_crop_t:'పంటల శాస్త్రం & AI గైడ్', card_crop_p:'వరి, మిర్చి, పత్తి, పథకాలు, భూసారం & సస్యరక్షణ గురించి తెలుగులో అడగండి.',
+    card_buy_t:'నేరుగా గూగుల్ బయ్యర్లు', card_buy_p:'2026–27 MSP ధరలను చూసి గూగుల్ & మ్యాప్స్ ద్వారా కొనుగోలుదారులను సంప్రదించండి.',
+    card_wx_t:'5 రోజుల వాతావరణ అంచనా', card_wx_p:'AP & TS జిల్లాల ఉష్ణోగ్రత, వర్ష సూచన మరియు స్ప్రే సలహాలు.',
+    open_chat:'AI చాట్ తెరవండి', find_buyers:'బయ్యర్లను కనుగొనండి', open_wx:'పూర్తి వాతావరణం',
+    msp_watch:'అసలు పంట ధరలు (MSP 2026–27)', portals_title:'ఆంధ్రప్రదేశ్ & తెలంగాణ ప్రభుత్వ పోర్టల్స్',
+    bot_eyebrow:'లైవ్ బహుభాషా AI వ్యవసాయ సహాయకుడు',
+    bot_title:'AGRIGRAM AI పంటల & పథకాల బాట్', bot_sub:'తెలుగు, ఇంగ్లీష్ లేదా హిందీలో AP/TS ప్రభుత్వ పోర్టల్స్, పంటలు, తెగుళ్లు & MSP ధరల గురించి అడగండి.',
+    send:'పంపండి', bot_topics:'పంటలు & ప్రభుత్వ పథకాల జ్ఞానం', bot_tap:'తెలుగులో సమాచారం కోసం నొక్కండి:',
+    mkt_title:'తాజా పంటలు, ధరలు & బయ్యర్లు', float_btn:'AGRIGRAM AI అడగండి',
+    auth_eyebrow:'AGRIGRAM కు స్వాగతం', auth_title:'AGRIGRAM AI లో సైన్ ఇన్ చేయండి',
+    bot_welcome:'నమస్కారం! నేను AGRIGRAM AI బాట్. AP అన్నదాత సుఖీభవ, మీభూమి, TS రైతు భరోసా, భూ భారతి, వరి, మిర్చి, పత్తి, పసుపు సాగు, తెగుళ్ల నివారణ & 2026–27 MSP ధరల గురించి అడగండి!',
+    chips:['అన్నదాత సుఖీభవ','రైతు భరోసా TS','మీభూమి & భూ భారతి','వరి సాగు & MSP','గుంటూరు మిర్చి','పత్తి & పసుపు','ప్రకృతి వ్యవసాయం','PM-KISAN & KCC'],
+    prompts:[
+      ['🏛️ AP పథకాలు: అన్నదాత సుఖీభవ, ఈ-పంట & మీభూమి','AP అన్నదాత సుఖీభవ, ఈ-పంట మరియు మీభూమి పోర్టల్ వివరాలు చెప్పండి'],
+      ['🌱 TS పథకాలు: రైతు భరోసా, రైతు బీమా & భూ భారతి','తెలంగాణ రైతు భరోసా, రైతు బీమా మరియు భూ భారతి పోర్టల్ వివరాలు చెప్పండి'],
+      ['🌾 వరి సాగు, ఎరువులు, దోమపోటు & 2026–27 MSP','వరి సాగు పద్ధతులు, ఎరువులు, తెగుళ్ల నివారణ మరియు 2026-27 MSP ధర చెప్పండి'],
+      ['🌶️ గుంటూరు మిర్చి ఆకుముడత & మార్కెట్ ధర','గుంటూరు మిర్చి ఆకుముడత, తామర పురుగు నివారణ మరియు ధరలు చెప్పండి'],
+      ['☁️ పత్తి గులాబీ రంగు పురుగు & 🟡 పసుపు సాగు','పత్తి మరియు నిజామాబాద్ పసుపు సాగు, తెగుళ్లు & ధరలు చెప్పండి'],
+      ['💧 భూసార పరీక్ష, జీవామృతం & డ్రిప్ సబ్సిడీ','భూసార పరీక్ష, ప్రకృతి వ్యవసాయం (జీవామృతం) మరియు డ్రిప్ ఇరిగేషన్ వివరించండి']
+    ]
+  },
+  hi: {
+    tagline:'साथ मिलकर बढ़ें', workspace:'कार्यक्षेत्र',
+    nav_home:'होम', nav_portals:'AP & TS पोर्टल', nav_bot:'AI फसल बॉट', nav_weather:'लाइव मौसम', nav_market:'फसलें & खरीदार', nav_supply:'सप्लाई चेन', nav_village:'ग्राम केंद्र',
+    side_title:'डिजिटल कृषि नेटवर्क', side_desc:'AP & TS पोर्टल, लाइव मौसम, 2026–27 MSP और लाइव AI बॉट।',
+    signout:'साइन आउट', hero_eyebrow:'जुड़ी हुई AP और TS ग्रामीण अर्थव्यवस्था',
+    hero_title:'अच्छी फसलें उगती हैं<br>जब हम साथ बढ़ते हैं।',
+    hero_sub:'आंध्र प्रदेश और तेलंगाना के आधिकारिक सरकारी किसान पोर्टल, लाइव मौसम, 2026–27 MSP भाव, सीधे गूगल खरीदार और लाइव बहुभाषी AI बॉट।',
+    btn_portals:'🏛️ AP & TS सरकारी पोर्टल', btn_bot:'AGRIGRAM AI बॉट से पूछें ↗', btn_crops:'🌶️ फसलें & भाव',
+    quick_gov_title:'आंध्र प्रदेश और तेलंगाना सरकारी किसान पोर्टल',
+    live_wx_tag:'ताज़ा लाइव कृषि मौसम', why_agri:'प्रमुख किसान सेवाएं', choose_srv:'सेवा चुनें',
+    card_crop_t:'फसल विज्ञान और AI गाइड', card_crop_p:'धान, मिर्च, कपास, सरकारी योजनाएं, मिट्टी और कीट प्रबंधन के बारे में पूछें।',
+    card_buy_t:'सीधे गूगल खरीदार', card_buy_p:'2026–27 MSP और मंडी भाव देखें और गूगल व मैप्स से थोक खरीदारों से जुड़ें।',
+    card_wx_t:'5-दिवसीय कृषि मौसम', card_wx_p:'AP और TS के जिलों का तापमान, बारिश की संभावना और सिंचाई सलाह।',
+    open_chat:'AI बॉट खोलें', find_buyers:'खरीदार खोजें', open_wx:'पूरा मौसम',
+    msp_watch:'असली फसल भाव (MSP 2026–27)', portals_title:'आंध्र प्रदेश और तेलंगाना सरकारी पोर्टल',
+    bot_eyebrow:'लाइव बहुभाषी AI कृषि और योजना सहायक',
+    bot_title:'AGRIGRAM AI फसल और योजना बॉट', bot_sub:'हिन्दी, तेलुगु या अंग्रेज़ी में AP/TS सरकारी योजनाओं, फसलों, कीट नियंत्रण और MSP 2026–27 के बारे में पूछें।',
+    send:'भेजें', bot_topics:'फसल और सरकारी योजना ज्ञान', bot_tap:'तुरंत जानने के लिए टैप करें:',
+    mkt_title:'ताज़ा फसलें, असली भाव और खरीदार', float_btn:'AGRIGRAM AI से पूछें',
+    auth_eyebrow:'AGRIGRAM में आपका स्वागत है', auth_title:'AGRIGRAM AI में साइन इन करें',
+    bot_welcome:'नमस्ते! मैं AGRIGRAM AI बॉट हूँ। मुझसे AP अन्नदाता सुखीभव, मीभूमि, TS रायतु भरोसा, भू भारती, धान, मिर्च, कपास, हल्दी, कीट नियंत्रण, मिट्टी जांच और 2026–27 MSP के बारे में पूछें!',
+    chips:['AP अन्नदाता सुखीभव','TS रायतु भरोसा','मीभूमि & भू भारती','धान और MSP','लाल मिर्च कीट','कपास & हल्दी','प्राकृतिक खेती','PM-KISAN & KCC'],
+    prompts:[
+      ['🏛️ AP योजनाएं: अन्नदाता सुखीभव, ई-पंटा व मीभूमि','आंध्र प्रदेश अन्नदाता सुखीभव, ई-पंटा और मीभूमि पोर्टल की जानकारी दें'],
+      ['🌱 TS योजनाएं: रायतु भरोसा, रायतु बीमा व भू भारती','तेलंगाना रायतु भरोसा, रायतु बीमा और भू भारती पोर्टल की जानकारी दें'],
+      ['🌾 धान की उन्नत खेती, खाद और 2026–27 MSP','धान की खेती, NPK खाद, कीट प्रबंधन और 2026-27 MSP भाव बताइए'],
+      ['🌶️ लाल मिर्च पत्ती मरोड़, थ्रिप्स और मंडी भाव','लाल मिर्च की खेती, पत्ती मरोड़ रोग से बचाव और भाव बताइए'],
+      ['☁️ कपास गुलाबी सुंडी व 🟡 हल्दी के भाव','कपास और हल्दी की खेती, कीट नियंत्रण और ताज़ा भाव बताइए'],
+      ['💧 मिट्टी जांच, जीवामृत और ड्रिप सिंचाई सब्सिडी','मिट्टी जांच, प्राकृतिक खेती (जीवामृत) और ड्रिप सिंचाई सब्सिडी बताइए']
+    ]
+  }
+};
+
+function setLang(code){
+  LANG = I18N[code] ? code : 'en';
+  safeSet(localStorage, 'agri_lang', LANG);
+  document.getElementById('langSelect').value = LANG;
+  document.getElementById('authLang').value = LANG;
+  const dict = I18N[LANG];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if(dict[k]) el.innerHTML = dict[k];
+  });
+  document.getElementById('botLangTag').textContent = 'Language: ' + (LANG==='te'?'తెలుగు':(LANG==='hi'?'हिन्दी':'English'));
+  renderQuickPrompts();
+  resetChatWelcome();
+}
+
+function renderQuickPrompts(){
+  const box = document.getElementById('quickPromptsBox');
+  box.innerHTML = I18N[LANG].prompts.map(([label], idx) =>
+    `<button type="button" class="btn secondary" style="text-align:left" onclick="quickPrompt(${idx})">${_SEC.escapeHTML(label)}</button>`
+  ).join('');
+  const chips = document.getElementById('botChipBar');
+  chips.innerHTML = I18N[LANG].chips.map((c, idx) =>
+    `<button type="button" onclick="quickChip(${idx})">${_SEC.escapeHTML(c)}</button>`
+  ).join('');
+}
+function quickPrompt(idx){ const row = I18N[LANG].prompts[idx]; if(row) quick(row[1]); }
+function quickChip(idx){ const txt = I18N[LANG].chips[idx]; if(txt) quick(txt); }
+
+function resetChatWelcome(){
+  const msgBox = document.getElementById('messages');
+  msgBox.innerHTML = '';
+  const m = document.createElement('div');
+  m.className = 'msg';
+  m.innerHTML = '<small>AGRIGRAM AI</small>';
+  m.appendChild(document.createTextNode(I18N[LANG].bot_welcome));
+  msgBox.appendChild(m);
+
+  const flBox = document.getElementById('floatMessages');
+  flBox.innerHTML = '';
+  const f = document.createElement('div');
+  f.className = 'botmsg';
+  f.textContent = I18N[LANG].bot_welcome;
+  flBox.appendChild(f);
+}
+
+/* ================= SMOOTH NUMBER COUNTER + NAVIGATION ================= */
+function animateCounters(scope){
+  scope.querySelectorAll('[data-count]').forEach(el => {
+    const target = Number(el.dataset.count) || 0;
+    const start = performance.now();
+    const dur = 600;
+    function step(now){
+      const p = Math.min(1, (now - start) / dur);
+      const val = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = val < 10 && target < 10 ? '0' + val : String(val);
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+const labels = {home:'OVERVIEW',portals:'AP & TS PORTALS',chatbot:'AI CROP BOT',insights:'LIVE WEATHER',market:'CROPS & BUYERS',supply:'SUPPLY CHAIN',village:'VILLAGE HUB'};
+function go(id){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('show'));
+  const target = document.getElementById(id);
+  if(target){
+    target.classList.add('show');
+    animateCounters(target);
+  }
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+  document.getElementById('crumb').textContent = labels[id] || id.toUpperCase();
+  if(id==='insights' && !window._insightsLoaded){ window._insightsLoaded=true; loadWeather(); }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
+
+/* ESCAPE KEY CLOSES MODALS & FLOATING CHAT */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ closeModal(); closeCropModal(); toggleChat(false); }
+});
+
+function toast(t){
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('on');
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+document.getElementById('role').addEventListener('change', e => toast('Switched to ' + e.target.value));
+
+/* ================= CLEAN SIGN-IN ================= */
+async function signInUser(){
+  if(!_SEC.canAttemptLogin()){ toast('Please wait a few seconds and try again.'); return; }
+  const name = document.getElementById('authName').value.trim();
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('authPassword').value;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if(!name || !emailOk || pw.length < 4){
+    _SEC.recordLoginFail();
+    toast('Please enter a valid name, email, and password (4+ chars).');
+    return;
+  }
+  _SEC.resetLoginFails();
+  const digest = await _SEC.hashCredential(pw, email);
+  const role = document.getElementById('authRole').value;
+  safeSet(sessionStorage, 'agrigramSession', JSON.stringify({name:name.slice(0,60), role, sig:digest.slice(0,24), tok:_SEC.randomToken(), at:Date.now()}));
+  document.getElementById('authPassword').value = '';
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('role').value = role;
+  document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+  toast('Welcome, ' + name + '!');
+}
+function signOutUser(){ safeDel(sessionStorage,'agrigramSession'); location.reload(); }
+
+/* ================= REAL 2026-27 CROP PRICES & ANIMATED MARKETPLACE ================= */
+const REAL_PRICES = [
+  {crop:'Paddy (Common)', type:'Official KMS 2026–27 MSP', price:'₹2,441 / qtl', margin:'+50% over cost', district:'Vijayawada'},
+  {crop:'Paddy (Grade A)', type:'Official KMS 2026–27 MSP', price:'₹2,461 / qtl', margin:'Fine grain MSP', district:'Kakinada'},
+  {crop:'Cotton (Long Staple)', type:'Official KMS 2026–27 MSP', price:'₹8,667 / qtl', margin:'+₹557 hike YoY', district:'Warangal'},
+  {crop:'Cotton (Medium Staple)', type:'Official KMS 2026–27 MSP', price:'₹8,267 / qtl', margin:'+50% over cost', district:'Adilabad'},
+  {crop:'Groundnut', type:'Official KMS 2026–27 MSP', price:'₹7,517 / qtl', margin:'+₹254 hike YoY', district:'Anantapur'},
+  {crop:'Maize', type:'Official KMS 2026–27 MSP', price:'₹2,410 / qtl', margin:'+56% over cost', district:'Eluru'},
+  {crop:'Tur / Arhar (Red Gram)', type:'Official KMS 2026–27 MSP', price:'₹8,450 / qtl', margin:'+54% over cost', district:'Kurnool'},
+  {crop:'Moong (Green Gram)', type:'Official KMS 2026–27 MSP', price:'₹8,780 / qtl', margin:'+61% over cost', district:'Guntur'},
+  {crop:'Urad (Black Gram)', type:'Official KMS 2026–27 MSP', price:'₹8,200 / qtl', margin:'+51% over cost', district:'Krishna'},
+  {crop:'Sunflower Seed', type:'Official KMS 2026–27 MSP', price:'₹8,343 / qtl', margin:'+₹622 highest hike', district:'Nandyal'},
+  {crop:'Turmeric (Finger)', type:'Nizamabad / Guntur Mandi', price:'₹17,325 – ₹19,595 / qtl', margin:'High export demand', district:'Nizamabad'},
+  {crop:'Dry Red Chilli (Teja/334)', type:'Guntur Chilli Yard Reference', price:'₹14,000 – ₹18,500 / qtl', margin:'Grade-dependent', district:'Guntur'}
+];
+
+function googleBuyerUrl(crop, district){ return _SEC.safeHref('https://www.google.com/search?q=' + encodeURIComponent('wholesale ' + crop + ' buyers exporters traders ' + district + ' Andhra Pradesh Telangana contact')); }
+function googleMapsUrl(crop, district){ return _SEC.safeHref('https://www.google.com/maps/search/' + encodeURIComponent(crop + ' wholesale mandi APMC buyers ' + district)); }
+function gmailInquiryUrl(crop, district, price, qty){
+  const su = encodeURIComponent('Direct Farmer Supply Inquiry: ' + crop + ' (' + (qty||'Bulk Lot') + ') from ' + district);
+  const body = encodeURIComponent('Hello Buyer,\n\nI am a farmer/FPO connecting via AGRIGRAM AI.\n\nCrop: ' + crop + '\nOrigin District: ' + district + '\nQuantity: ' + (qty||'Available on request') + '\nReference Price: ' + price + '\n\nPlease reply with your current procurement rate and pickup terms.\n\nRegards,\nAGRIGRAM AI Farmer');
+  return _SEC.safeHref('https://mail.google.com/mail/?view=cm&fs=1&su=' + su + '&body=' + body);
+}
+function openGoogleBuyerSearch(){ const c=document.getElementById('buyerCrop').value||'Paddy', d=document.getElementById('buyerCity').value||'Andhra Pradesh'; window.open(googleBuyerUrl(c,d),'_blank','noopener,noreferrer'); }
+function openGoogleMapsBuyer(){ const c=document.getElementById('buyerCrop').value||'Paddy', d=document.getElementById('buyerCity').value||'Andhra Pradesh'; window.open(googleMapsUrl(c,d),'_blank','noopener,noreferrer'); }
+function openGmailBuyer(){ const c=document.getElementById('buyerCrop').value||'Paddy', d=document.getElementById('buyerCity').value||'Andhra Pradesh', q=document.getElementById('buyerQty').value||'50 Quintals'; window.open(gmailInquiryUrl(c,d,'MSP / Market Rate',q),'_blank','noopener,noreferrer'); }
+
+function renderMSPTable(){
+  document.getElementById('mspTableBody').innerHTML = REAL_PRICES.map(r => `
+    <tr>
+      <td><b>${_SEC.escapeHTML(r.crop)}</b></td>
+      <td style="color:var(--muted)">${_SEC.escapeHTML(r.type)}</td>
+      <td class="price">${_SEC.escapeHTML(r.price)}</td>
+      <td><span class="pill">${_SEC.escapeHTML(r.margin)}</span></td>
+      <td>
+        <a class="btn google" target="_blank" rel="noopener noreferrer" href="${googleBuyerUrl(r.crop, r.district)}">🔍 Google Buyers</a>
+        <a class="btn google" target="_blank" rel="noopener noreferrer" href="${googleMapsUrl(r.crop, r.district)}">📍 Maps</a>
+      </td>
+    </tr>`).join('');
+}
+
+const MARKET_ITEMS = [
+  {name:'Paddy (Grade A)', cat:'Grains', seller:'Lakshmi Farmers Group', district:'Krishna', price:'₹2,461 / quintal (MSP)', art:'paddy'},
+  {name:'Guntur Red Chilli (Teja)', cat:'Spices', seller:'Green Valley FPO', district:'Guntur', price:'₹16,800 / quintal', art:'chilli'},
+  {name:'Turmeric Finger (Nizamabad)', cat:'Spices', seller:'Nizamabad Spice Growers', district:'Nizamabad', price:'₹18,200 / quintal', art:'turmeric'},
+  {name:'Groundnut (Bold)', cat:'Oilseeds', seller:'Anantapur Growers FPO', district:'Anantapur', price:'₹7,517 / quintal (MSP)', art:'groundnut'},
+  {name:'Cotton (Long Staple)', cat:'Commercial', seller:'Warangal Cotton Co-op', district:'Warangal', price:'₹8,667 / quintal (MSP)', art:'cotton'},
+  {name:'Maize (Yellow Hybrid)', cat:'Grains', seller:'Unity FPO', district:'Eluru', price:'₹2,410 / quintal (MSP)', art:'maize'},
+  {name:'Red Gram / Tur Dal', cat:'Pulses', seller:'Tandur Pulses FPO', district:'Vikarabad', price:'₹8,450 / quintal (MSP)', art:'pulses'},
+  {name:'Banaganapalle Mango', cat:'Fruits', seller:'Nuzvid Mango Growers', district:'Eluru', price:'₹5,800 / quintal', art:'mango'},
+  {name:'Fresh Farm Tomato', cat:'Vegetables', seller:'Madanapalle Rythu FPO', district:'Annamayya', price:'₹2,200 / quintal', art:'tomato'}
+];
+
+function guessCropArt(name, cat){
+  const s = (name+' '+cat).toLowerCase();
+  if(/chilli|mirchi|pepper/.test(s)) return 'chilli';
+  if(/paddy|rice/.test(s)) return 'paddy';
+  if(/turmeric|haldi/.test(s)) return 'turmeric';
+  if(/groundnut|peanut/.test(s)) return 'groundnut';
+  if(/cotton|kapas/.test(s)) return 'cotton';
+  if(/maize|corn/.test(s)) return 'maize';
+  if(/dal|tur|moong|urad|gram|pulse/.test(s)) return 'pulses';
+  if(/mango|fruit/.test(s)) return 'mango';
+  if(/tomato|veg/.test(s)) return 'tomato';
+  return 'paddy';
+}
+
+function makeProductCard(p){
+  const el = document.createElement('article');
+  el.className = 'card product';
+  el.dataset.cat = p.cat;
+  el.dataset.search = (p.name + ' ' + p.seller + ' ' + p.district + ' ' + p.cat).toLowerCase();
+  const artKey = CROP_ART[p.art] ? p.art : guessCropArt(p.name, p.cat);
+  el.innerHTML = `
+    <div class="photo" onclick="openCropModal('${artKey}')" title="Click for crop details & AI guide">
+      <span class="crop-badge">✦ FRESH LOT</span>
+      ${uniqueSvg(CROP_ART[artKey].svg)}
+    </div>
+    <div class="body">
+      <div>
+        <span class="pill">${_SEC.escapeHTML(p.cat.toUpperCase())}</span>
+        <h3 style="margin-top:8px">${_SEC.escapeHTML(p.name)}</h3>
+        <p>${_SEC.escapeHTML(p.seller)} · ${_SEC.escapeHTML(p.district)}</p>
+        <div class="row"><b class="price">${_SEC.escapeHTML(p.price)}</b></div>
+      </div>
+      <div class="buyer-links">
+        <a class="btn google" target="_blank" rel="noopener noreferrer" href="${googleBuyerUrl(p.name, p.district)}">🔍 Google Buyers</a>
+        <a class="btn google" target="_blank" rel="noopener noreferrer" href="${googleMapsUrl(p.name, p.district)}">📍 Maps</a>
+        <a class="btn google" target="_blank" rel="noopener noreferrer" href="${gmailInquiryUrl(p.name, p.district, p.price)}">✉️ Gmail</a>
+      </div>
+    </div>`;
+  return el;
+}
+
+function renderMarketplace(){
+  const box = document.getElementById('products');
+  box.innerHTML = '';
+  MARKET_ITEMS.forEach(p => box.appendChild(makeProductCard(p)));
+}
+function filterProducts(){
+  const q = document.getElementById('search').value.toLowerCase(), c = document.getElementById('category').value;
+  let visible = 0;
+  document.querySelectorAll('.product').forEach(p => {
+    const show = (p.dataset.search+' '+p.textContent).toLowerCase().includes(q) && (c==='all'||p.dataset.cat===c);
+    p.style.display = show ? '' : 'none';
+    if(show) visible++;
+  });
+  document.getElementById('marketEmpty').style.display = visible ? 'none' : 'block';
+}
+const debouncedProductFilter = debounce(filterProducts, 120);
+function filterVillage(){
+  const q = document.getElementById('vsearch').value.toLowerCase();
+  let visible = 0;
+  document.querySelectorAll('.villageitem').forEach(p => {
+    const show = (p.dataset.search+' '+p.textContent).toLowerCase().includes(q);
+    p.style.display = show ? '' : 'none';
+    if(show) visible++;
+  });
+  document.getElementById('villageEmpty').style.display = visible ? 'none' : 'block';
+}
+function openListing(){ document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function saveListing(){
+  const name=document.getElementById('pname').value.trim(), cat=document.getElementById('pcat').value, qty=document.getElementById('pqty').value.trim(), district=document.getElementById('pdistrict').value.trim(), price=document.getElementById('pprice').value.trim();
+  if(!name||!qty||!district||!price){ toast('Fill all listing details.'); return; }
+  document.getElementById('products').prepend(makeProductCard({name, cat, seller:'Verified Farmer · '+qty, district, price, art:guessCropArt(name,cat)}));
+  filterProducts();
+  closeModal(); ['pname','pqty','pdistrict','pprice'].forEach(id=>document.getElementById(id).value='');
+  toast('Produce listed with Google Buyer links!');
+}
+
+/* ================= LIVE WEATHER (OPEN-METEO · CACHED · SAFE PARSING) ================= */
+const districts = {
+  AP:['Amalapuram','Anakapalli','Anantapur','Bapatla','Chittoor','Eluru','Guntur','Kadapa','Kakinada','Kurnool','Machilipatnam','Nandyal','Narasaraopet','Nellore','Ongole','Parvathipuram','Rajamahendravaram','Srikakulam','Tirupati','Vijayawada','Visakhapatnam','Vizianagaram'],
+  TS:['Adilabad','Bhadradri Kothagudem','Hyderabad','Jagtial','Jangaon','Kamareddy','Karimnagar','Khammam','Mahabubabad','Mahabubnagar','Mancherial','Medak','Mulugu','Nagarkurnool','Nalgonda','Nizamabad','Peddapalli','Rajanna Sircilla','Sangareddy','Siddipet','Suryapet','Vikarabad','Wanaparthy','Warangal','Yadadri Bhuvanagiri']
+};
+const coords = {
+  Vijayawada:[16.5062,80.6480], Guntur:[16.3067,80.4365], Visakhapatnam:[17.6868,83.2185], Tirupati:[13.6288,79.4192],
+  Kurnool:[15.8281,78.0373], Anantapur:[14.6819,77.6006], Nellore:[14.4426,79.9865], Kadapa:[14.4673,78.8242],
+  Rajamahendravaram:[17.0005,81.8040], Srikakulam:[18.2949,83.8938], Eluru:[16.7107,81.0952], Ongole:[15.5057,80.0499],
+  Hyderabad:[17.3850,78.4867], Warangal:[17.9689,79.5941], Nizamabad:[18.6725,78.0941], Karimnagar:[18.4386,79.1288],
+  Khammam:[17.2473,80.1514], Adilabad:[19.6641,78.5320], Nalgonda:[17.0575,79.2690], Siddipet:[18.1018,78.8520]
+};
+const weatherCache = new Map();
+
+function populateDistricts(autoFetch){
+  const st = document.getElementById('stateSelect').value, sel = document.getElementById('districtSelect');
+  sel.innerHTML = districts[st].map(d => `<option value="${_SEC.escapeHTML(d)}">${_SEC.escapeHTML(d)}</option>`).join('');
+  sel.value = st === 'AP' ? 'Vijayawada' : 'Hyderabad';
+  if(autoFetch) loadWeather();
+}
+function weatherDesc(code){
+  if(code===0) return 'Clear Sky ☀️';
+  if([1,2,3].includes(code)) return 'Partly Cloudy ⛅';
+  if([45,48].includes(code)) return 'Fog / Mist 🌫️';
+  if([51,53,55,56,57].includes(code)) return 'Light Drizzle 🌦️';
+  if([61,63,65,80,81,82].includes(code)) return 'Rain Showers 🌧️';
+  if([95,96,99].includes(code)) return 'Thunderstorm ⛈️';
+  return 'Fair Weather 🌤️';
+}
+function farmWeatherAdvice(temp, hum, rainProb, wind){
+  const tips = [];
+  if(rainProb >= 50) tips.push('🌧️ High rain chance ('+rainProb+'%): Avoid pesticide/fertilizer spraying today & clear field drainage.');
+  else tips.push('✅ Low rain risk ('+rainProb+'%): Good window for spraying, harvesting or sun-drying.');
+  if(temp >= 35) tips.push('☀️ High heat ('+Math.round(temp)+'°C): Run drip/furrow irrigation early morning or evening.');
+  else tips.push('🌡️ Comfortable temperature ('+Math.round(temp)+'°C): Ideal for field operations.');
+  if(wind >= 20) tips.push('💨 High wind ('+Math.round(wind)+' km/h): Delay foliar spray to stop drift.');
+  if(hum >= 80) tips.push('🍄 High humidity ('+hum+'%): Inspect chilli, paddy & tomato leaves for fungal blight.');
+  return tips.join(' ');
+}
+
+async function fetchOpenMeteo(lat, lon){
+  const key = lat.toFixed(2)+','+lon.toFixed(2);
+  const cached = weatherCache.get(key);
+  if(cached && (Date.now() - cached.ts < 600000)) return cached.data;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Asia%2FKolkata&forecast_days=5`;
+  const r = await fetchWithTimeout(url, {}, 5000);
+  if(!r.ok) throw new Error('Weather API unavailable');
+  const data = await r.json();
+  weatherCache.set(key, {ts: Date.now(), data});
+  return data;
+}
+async function resolveCoords(place){
+  if(coords[place]) return coords[place];
+  const r = await fetchWithTimeout('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place+' India')+'&count=1&format=json', {}, 4500);
+  if(!r.ok) throw new Error('Geocoding unavailable');
+  const g = await r.json();
+  if(!g.results || !g.results.length) throw new Error('District not found');
+  coords[place] = [g.results[0].latitude, g.results[0].longitude];
+  return coords[place];
+}
+
+async function loadHomeWeather(place, customCoords){
+  const grid = document.getElementById('homeWxGrid'), adv = document.getElementById('homeWxAdvice'), title = document.getElementById('homeWxTitle');
+  title.textContent = 'Live Weather: ' + place;
+  try{
+    const c = customCoords || await resolveCoords(place);
+    const data = await fetchOpenMeteo(c[0], c[1]);
+    const cur = data.current, rainP = data.daily.precipitation_probability_max[0] ?? 0;
+    grid.innerHTML = `
+      <div class="card"><div class="statlabel">Temperature</div><div class="statnum">${Math.round(cur.temperature_2m)}°C</div><div class="trend">${weatherDesc(cur.weather_code)}</div></div>
+      <div class="card"><div class="statlabel">Humidity</div><div class="statnum">${cur.relative_humidity_2m}%</div><div class="trend">Feels like ${Math.round(cur.apparent_temperature)}°C</div></div>
+      <div class="card"><div class="statlabel">Rain Chance (Today)</div><div class="statnum">${rainP}%</div><div class="trend">Precip: ${cur.precipitation} mm</div></div>
+      <div class="card"><div class="statlabel">Wind &amp; UV</div><div class="statnum">${Math.round(cur.wind_speed_10m)} km/h</div><div class="trend">Max UV: ${data.daily.uv_index_max[0]??'—'}</div></div>`;
+    adv.textContent = farmWeatherAdvice(cur.temperature_2m, cur.relative_humidity_2m, rainP, cur.wind_speed_10m);
+  }catch(e){
+    grid.innerHTML = '<div class="card" style="grid-column:1/-1"><p class="muted">Live weather requires internet connection (Open-Meteo). Connect online &amp; pick any district.</p></div>';
+    adv.textContent = 'Offline fallback active — verify local forecasts on IMD Mausam when online.';
+  }
+}
+
+async function loadWeather(customCoords, customLabel){
+  const place = customLabel || document.getElementById('districtSelect').value || 'Vijayawada';
+  const safePlace = _SEC.escapeHTML(place);
+  const box = document.getElementById('weatherResult');
+  box.innerHTML = '<div class="card"><p class="muted">Fetching live 5-day weather for '+safePlace+'…</p></div>';
+  try{
+    const c = customCoords || await resolveCoords(place);
+    const data = await fetchOpenMeteo(c[0], c[1]);
+    const cur = data.current, days = data.daily, rainP = days.precipitation_probability_max[0] ?? 0;
+    box.innerHTML = `
+      <div class="card"><div class="featureicon">🌡️</div><h3>${safePlace}</h3><div class="statnum">${Math.round(cur.temperature_2m)}°C</div><p class="muted">${weatherDesc(cur.weather_code)} · Feels ${Math.round(cur.apparent_temperature)}°C</p></div>
+      <div class="card"><div class="featureicon">💧</div><h3>Humidity &amp; Rain</h3><div class="statnum">${cur.relative_humidity_2m}%</div><p class="muted">Today rain chance: ${rainP}% (${cur.precipitation} mm)</p></div>
+      <div class="card"><div class="featureicon">🌬️</div><h3>Wind &amp; UV Index</h3><div class="statnum">${Math.round(cur.wind_speed_10m)} km/h</div><p class="muted">Peak UV Index: ${days.uv_index_max[0]??'—'}</p></div>
+      <div class="card" style="grid-column:1/-1;background:#edf9f1;border-color:#a7dfb9"><h3>🌱 Live Agro Advisory</h3><p style="color:#14532d;margin:4px 0 0;font-weight:500">${_SEC.escapeHTML(farmWeatherAdvice(cur.temperature_2m, cur.relative_humidity_2m, rainP, cur.wind_speed_10m))}</p></div>
+      <div class="card" style="grid-column:1/-1"><h3>5-Day District Forecast</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:10px">${days.time.map((d,i)=>`<div class="card" style="padding:12px;background:#f8fcfa"><b>${new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</b><p style="color:#15803d;font-weight:800;margin:4px 0">${Math.round(days.temperature_2m_min[i])}° – ${Math.round(days.temperature_2m_max[i])}°C</p><small class="muted">Rain: ${days.precipitation_probability_max[i]??0}%</small></div>`).join('')}</div></div>`;
+  }catch(e){
+    box.innerHTML = '<div class="card"><h3>Weather Unavailable</h3><p class="muted">Please check your internet connection and try again.</p></div>';
+  }
+}
+
+function detectGPSWeather(onInsightsPage){
+  if(!navigator.geolocation){ toast('GPS not supported in this browser.'); return; }
+  toast('Detecting live GPS coordinates…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const c = [pos.coords.latitude, pos.coords.longitude];
+    loadHomeWeather('Your GPS Location', c);
+    if(onInsightsPage) loadWeather(c, 'Your GPS Location');
+  }, () => toast('GPS permission denied — select any district from the dropdown.'));
+}
+
+/* ================= LIVE GEMINI API + INSTANT TRILINGUAL AGRONOMY ENGINE ================= */
+let _cloudAiActive = Boolean(_AI_KEY);
+
+async function callGeminiAgri(question){
+  if(!_cloudAiActive) return null;
+  const langName = LANG === 'te' ? 'Telugu (తెలుగు)' : (LANG === 'hi' ? 'Hindi (हिन्दी)' : 'English');
+  const sys = `You are AGRIGRAM AI, an expert agriculture and AP/TS government schemes mentor. Answer concisely in ${langName} with bullet points. Include verified 2026-27 MSP rates (Paddy ₹2,441/qtl, Cotton Long ₹8,667/qtl, Groundnut ₹7,517/qtl, Maize ₹2,410/qtl, Tur ₹8,450/qtl) and official AP/TS portals (Annadata Sukhibhava, e-Panta, Meebhoomi, Rythu Bharosa, Bhu Bharati) when relevant.`;
+  for(const model of ['gemini-2.5-flash','gemini-2.0-flash']){
+    try{
+      const r = await fetchWithTimeout(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method:'POST',
+          headers:{'content-type':'application/json','x-goog-api-key':_AI_KEY},
+          body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{parts:[{text:question}]}]})
+        },
+        3000
+      );
+      if(r.status === 400 || r.status === 401 || r.status === 403){ _cloudAiActive = false; return null; }
+      if(!r.ok) continue;
+      const d = await r.json();
+      const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if(txt) return txt.trim();
+    }catch(e){}
+  }
+  return null;
+}
+
+const AGRI_KB = [
+  {
+    keys:/annadata|sukhibhava|e-crop|ecrop|e-panta|epanta|meebhoomi|apagros|ap agro|andhra|అన్నదాత|మీభూమి|ఈ-పంట|अन्नदाता|मीभूमि/i,
+    en:`🏛️ Andhra Pradesh (AP) Official Farmer Portals & Schemes:
+• Annadata Sukhibhava (annadathasukhibhava.ap.gov.in): ₹20,000/year DBT support (₹14,000 AP Govt + ₹6,000 PM-KISAN) directly to eligible landholding & tenant farmers' Aadhaar-seeded bank accounts.
+• e-Panta / e-Crop (karshak.ap.gov.in/ecrop/): Mandatory digital geo-tagged crop registration—required for MSP procurement, crop insurance & input subsidy.
+• Meebhoomi (meebhoomi.ap.gov.in): Free online Adangal / Pahani, ROR-1B, FMB map & Aadhaar seeding check.
+• AP AGROS (apagros.org): Subsidized tractors, agri-drones & organic inputs. Helplines: 155251 / 1902.`,
+    te:`🏛️ ఆంధ్రప్రదేశ్ (AP) అధికారిక రైతు పోర్టల్స్ & పథకాలు:
+• అన్నదాత సుఖీభవ (annadathasukhibhava.ap.gov.in): ఏటా ₹20,000 (₹14,000 రాష్ట్రం + ₹6,000 PM-KISAN).
+• ఈ-పంట / e-Crop (karshak.ap.gov.in/ecrop/): MSP కొనుగోలు, పంట బీమాకు తప్పనిసరి పంట నమోదు.
+• మీభూమి (meebhoomi.ap.gov.in): అడంగల్, 1B (ROR) & గ్రామ పటం ఆన్‌లైన్‌లో ఉచితంగా చూడవచ్చు.
+• AP రైతు హెల్ప్‌లైన్: 155251 / 1902.`,
+    hi:`🏛️ आंध्र प्रदेश (AP) आधिकारिक किसान पोर्टल और योजनाएं:
+• अन्नदाता सुखीभव (annadathasukhibhava.ap.gov.in): पात्र किसानों को ₹20,000/वर्ष सीधे खाते में।
+• ई-पंटा / e-Crop (karshak.ap.gov.in/ecrop/): MSP खरीद और बीमा के लिए अनिवार्य फसल पंजीकरण।
+• मीभूमि (meebhoomi.ap.gov.in): खतौनी (1B), अडंगल और भू-नक्शा ऑनलाइन जांचें। हेल्पलाइन: 155251 / 1902।`
+  },
+  {
+    keys:/rythu bharosa|rythu bima|bhu bharati|bhubharati|dharani|telangana|ts |రైతు భరోసా|రైతు బీమా|భూ భారతి|తెలంగాణ|रायतु|तेलंगाना|भू भारती/i,
+    en:`🌱 Telangana (TS) Official Farmer Portals & Schemes:
+• Rythu Bharosa (rythubharosa.telangana.gov.in): ₹12,000/acre/year investment assistance directly to farmers' bank accounts.
+• Bhu Bharati (bhubharati.telangana.gov.in): Official Telangana land records portal (replaced Dharani) for Pahani, ROR-1B & Bhudhaar ID.
+• Rythu Bima (040-23383520): ₹5 Lakh group life insurance cover for pattadar farmers aged 18–59 yrs.
+• TS Agri Marketing (eagrimarket.telangana.gov.in) & Horticulture (horticulture.tg.nic.in): Live mandi rates, Oil Palm & drip subsidies. MeeSeva: 1800-425-1110.`,
+    te:`🌱 తెలంగాణ (TS) అధికారిక రైతు పోర్టల్స్ & పథకాలు:
+• రైతు భరోసా (rythubharosa.telangana.gov.in): ఎకరానికి ఏటా ₹12,000 పెట్టుబడి సాయం.
+• భూ భారతి (bhubharati.telangana.gov.in): అధికారిక భూ రికార్డుల పోర్టల్ (పహాణీ, ROR-1B, భూధార్ ID).
+• రైతు బీమా (040-23383520): 18–59 ఏళ్ల రైతులకు ₹5 లక్షల ఉచిత జీవిత బీమా.
+• హెల్ప్‌లైన్: 1800-425-1110.`,
+    hi:`🌱 तेलंगाना (TS) आधिकारिक किसान पोर्टल और योजनाएं:
+• रायतु भरोसा (rythubharosa.telangana.gov.in): ₹12,000/एकड़/वर्ष कृषि निवेश सहायता।
+• भू भारती (bhubharati.telangana.gov.in): आधिकारिक भूमि पोर्टल (पहनी, ROR-1B, भूधार ID)।
+• रायतु बीमा (040-23383520): 18–59 वर्ष के किसानों को ₹5 लाख का निःशुल्क जीवन बीमा।`
+  },
+  {
+    keys:/pm-kisan|pmkisan|pmfby|fasal bima|insurance|kusum|solar|kcc|kisan credit|tractor|subsidy|machinery|smam|సబ్సిడీ|బీమా|సోలార్|सब्सिडी|बीमा|सोलर/i,
+    en:`🇮🇳 Central Government Farmer Schemes & Subsidies:
+• PM-KISAN (pmkisan.gov.in): ₹6,000/year in 3 equal ₹2,000 DBT installments.
+• PMFBY Crop Insurance (pmfby.gov.in · 14447): Covers drought, flood, cyclone & hailstorm (2% Kharif, 1.5% Rabi farmer premium).
+• PM-KUSUM Solar Pumps (pmkusum.mnre.gov.in · 1800-180-3333): 30%–50% subsidy on solar irrigation pumps.
+• Kisan Credit Card (KCC): Crop loans up to ₹3 Lakh at effective 4% interest.
+• SMAM Machinery (agrimachinery.nic.in): 40%–50% subsidy on tractors & Kisan drones. Kisan Call Centre: 1800-180-1551.`,
+    te:`🇮🇳 కేంద్ర ప్రభుత్వ రైతు పథకాలు & సబ్సిడీలు:
+• PM-KISAN (pmkisan.gov.in): ఏటా ₹6,000. e-KYC తప్పనిసరి.
+• PMFBY పంట బీమా (14447): ఖరీఫ్ 2%, రబీ 1.5% ప్రీమియంతో ప్రకృతి వైపరీత్యాల బీమా.
+• PM-KUSUM: సోలార్ మోటార్లపై 30%–50% సబ్సిడీ.
+• KCC రుణం: సకాలంలో చెల్లిస్తే 4% వడ్డీతో ₹3 లక్షల పంట రుణం. హెల్ప్‌లైన్: 1800-180-1551.`,
+    hi:`🇮🇳 केंद्र सरकार की प्रमुख किसान योजनाएं:
+• PM-KISAN (pmkisan.gov.in): सालाना ₹6,000 तीन किस्तों में।
+• PMFBY फसल बीमा (14447): खरीफ 2%, रबी 1.5% प्रीमियम पर सुरक्षा।
+• PM-KUSUM: सोलर पंप पर 30%–50% सब्सिडी व KCC पर 4% ब्याज में ₹3 लाख तक ऋण। हेल्पलाइन: 1800-180-1551।`
+  },
+  {
+    keys:/paddy|rice|bph|stem borer|sona masuri|వరి|దోమపోటు|धान/i,
+    en:`🌾 Complete Paddy (Rice) Guide & 2026–27 MSP:
+• Official KMS 2026–27 MSP: ₹2,441/qtl (Common) | ₹2,461/qtl (Grade A).
+• Top Varieties: BPT-5204 (Samba Mahsuri), MTU-1010, RNR-15048 (Telangana Sona).
+• AWD Irrigation: Alternate Wetting & Drying saves 25% water & sharply cuts BPH pest.
+• Pest & Nutrition: Split Urea in 3 doses, leave 30 cm alleyways every 2m, install pheromone traps (4/acre). Verify sprays with your local Agricultural Officer.`,
+    te:`🌾 వరి సాగు గైడ్ & 2026–27 MSP:
+• 2026–27 MSP: సాధారణ వరి ₹2,441/క్వింటాల్ | గ్రేడ్-A ₹2,461/క్వింటాల్.
+• మేలైన రకాలు: BPT-5204, MTU-1010, RNR-15048 (తెలంగాణ సోనా).
+• ఆరుతడి (AWD) పద్ధతి 25% నీరు ఆదా చేసి దోమపోటును తగ్గిస్తుంది. ప్రతి 2 మీటర్లకు కాలిబాటలు తీసి, యూరియాను 3 దఫాలుగా వేయండి.`,
+    hi:`🌾 धान की उन्नत खेती और 2026–27 MSP:
+• आधिकारिक 2026–27 MSP: सामान्य धान ₹2,441 | ग्रेड-A ₹2,461/क्विंटल।
+• AWD विधि से 25% पानी बचता है और भूरा फुदका (BPH) कम होता है। यूरिया 3 भागों में डालें और 4 फेरोमोन ट्रैप/एकड़ लगाएं।`
+  },
+  {
+    keys:/chilli|mirchi|guntur|leaf curl|thrips|mite|మిర్చి|ఆకుముడత|మిరప|मिर्च|पत्ती मरोड़/i,
+    en:`🌶️ Guntur Red Chilli Cultivation, Pest Control & Market Guide:
+• Mandi Reference: ₹14,000 – ₹18,500/qtl (Teja, 334, Byadgi grades).
+• Drip + Silver-Black Mulch cuts weeds and repels thrips!
+• Leaf Curl (Thrips / Mites / Whitefly) IPM: 2 border rows of maize/sorghum, 20 Blue + Yellow Sticky Traps/acre, early-morning 1500 ppm Neem Oil spray. Dry harvested chillies on tarpaulin sheets for top export grade.`,
+    te:`🌶️ గుంటూరు మిర్చి సాగు, ఆకుముడత నివారణ & ధరలు:
+• ధర అంచనా: ₹14,000 – ₹18,500/క్వింటాల్.
+• డ్రిప్ + సిల్వర్ మల్చింగ్ వాడి, ఎకరాకు 20 నీలి/పసుపు అంటు అట్టలు & ఉదయం 1500 ppm వేప నూనె పిచికారీ చేయండి. టార్పాలిన్లపై ఆరబెడితే అధిక ఎగుమతి ధర వస్తుంది.`,
+    hi:`🌶️ गुंटूर लाल मिर्च खेती, पत्ती मरोड़ बचाव व मंडी भाव:
+• संदर्भ भाव: ₹14,000 – ₹18,500/क्विंटल।
+• ड्रिप + सिल्वर मल्चिंग, 2 बॉर्डर लाइन मक्का, 20 नीले/पीले स्टिकी ट्रैप/एकड़ और सुबह 1500 ppm नीम का तेल छिड़कें।`
+  },
+  {
+    keys:/cotton|bollworm|kapas|పత్తి|గులాబీ|कपास|गुलाबी सुंडी/i,
+    en:`☁️ Cotton Cultivation, Pink Bollworm Control & 2026–27 MSP:
+• Official KMS 2026–27 MSP: ₹8,667/qtl (Long Staple) | ₹8,267/qtl (Medium).
+• Pink Bollworm IPM: Install 4–5 pheromone traps/acre from Day 45, destroy rosette flowers, avoid extending crop past Dec/Jan. Dry picked cotton below 8–10% moisture for full CCI MSP rate.`,
+    te:`☁️ పత్తి సాగు, గులాబీ రంగు పురుగు నివారణ & 2026–27 MSP:
+• 2026–27 MSP: లాంగ్ స్టేపుల్ ₹8,667 | మీడియం ₹8,267/క్వింటాల్.
+• 45వ రోజు నుండి ఎకరాకు 4–5 లింగాకర్షక బుట్టలు పెట్టండి, గుడ్డి పూలను నాశనం చేయండి & తేమ 8–10% లోపు ఉండేలా ఆరబెట్టి CCI లో అమ్మండి.`,
+    hi:`☁️ कपास की खेती, गुलाबी सुंडी नियंत्रण और 2026–27 MSP:
+• 2026–27 MSP: लॉन्ग स्टेपल ₹8,667 | मीडियम ₹8,267/क्विंटल।
+• 45वें दिन से 4–5 फेरोमोन ट्रैप/एकड़ लगाएं, रोसेट फूल नष्ट करें और 8–10% नमी के साथ CCI को MSP पर बेचें।`
+  },
+  {
+    keys:/turmeric|haldi|nizamabad|duggirala|curcumin|పసుపు|నిజామాబాద్|हल्दी/i,
+    en:`🟡 Turmeric (Nizamabad / Duggirala) Farming & Value Addition:
+• Mandi Benchmark: ₹17,325 – ₹19,595/qtl. Varieties: Pratibha, Salem, Duggirala Red.
+• Treat seed rhizomes with Trichoderma viride & plant on raised beds to prevent rhizome rot. Steam-curing & polishing commands ₹1,500–₹2,500/qtl extra.`,
+    te:`🟡 పసుపు (నిజామాబాద్ / దుగ్గిరాల) సాగు & ధరలు:
+• మండి ధర: ₹17,325 – ₹19,595/క్వింటాల్.
+• ట్రైకోడెర్మా విరిడితో విత్తన శుద్ధి చేసి ఎత్తైన బెడ్లపై సాగు చేయండి. ఆవిరి ఉడికింపు & పాలిష్ ద్వారా అదనపు ధర వస్తుంది.`,
+    hi:`🟡 हल्दी (निज़ामाबाद / दुग्गिराला) खेती व भाव:
+• मंडी संदर्भ भाव: ₹17,325 – ₹19,595/क्विंटल। ट्राइकोडर्मा विरिडी से बीज उपचार, उठी हुई मेड़ें और स्टीम बॉयलिंग से बेहतर दाम मिलते हैं।`
+  },
+  {
+    keys:/groundnut|peanut|maize|corn|pulses|tur|arhar|moong|urad|sunflower|వేరుశనగ|మొక్కజొన్న|కంది|మూంగ్|मूंगफली|मक्का|अरहर|दाल/i,
+    en:`🥜 Groundnut, 🌽 Maize & Pulses — 2026–27 MSP & Tips:
+• Groundnut (MSP ₹7,517/qtl): Apply 200 kg/acre Gypsum at pegging for plump pods.
+• Maize (MSP ₹2,410/qtl): Scout early for Fall Armyworm (FAW) & install pheromone traps.
+• Pulses MSP: Tur ₹8,450 · Moong ₹8,780 · Urad ₹8,200 · Sunflower ₹8,343 /qtl.`,
+    te:`🥜 వేరుశనగ, 🌽 మొక్కజొన్న & పప్పుధాన్యాల 2026–27 MSP:
+• వేరుశనగ ₹7,517 (పూత దశలో 200 కిలోల జిప్సం) · మొక్కజొన్న ₹2,410 · కంది ₹8,450 · పెసర ₹8,780 · మినుము ₹8,200 /క్వింటాల్.`,
+    hi:`🥜 मूंगफली, 🌽 मक्का और दलहन 2026–27 MSP:
+• मूंगफली ₹7,517 (फूल पर 200 किग्रा/एकड़ जिप्सम) · मक्का ₹2,410 · अरहर ₹8,450 · मूंग ₹8,780 · उड़द ₹8,200 /क्विंटल।`
+  },
+  {
+    keys:/soil|npk|fertilizer|natural|zbnf|jeevamrutham|organic|drip|polyhouse|mango|banana|oil palm|tomato|భూసార|జీవామృతం|డ్రిప్|ప్రకృతి|మామిడి|టమాటా|मिट्टी|खाद|जीवामृत|ड्रिप|आम|टमाटर/i,
+    en:`💧 Soil Health, Natural Farming, Drip Irrigation & Horticulture:
+• Soil Health Card testing every 2 years saves 15–20% on urea costs.
+• Natural Farming: Beejamrutham (seed treatment) + Jeevamrutham enriches soil microbes & earthworms.
+• Drip & Fertigation: Saves 40–60% water & boosts yield 25–40% in Chilli, Mango, Tomato, Banana & Oil Palm (heavily subsidized in AP & TS!).
+• Mango & Tomato: Install fruit-fly pheromone traps in mango orchards; use staking & drip fertigation in tomatoes to prevent blight.`,
+    te:`💧 భూసార పరీక్ష, ప్రకృతి వ్యవసాయం, డ్రిప్ & ఉద్యాన పంటలు:
+• భూసార పరీక్షతో 20% ఎరువుల ఖర్చు ఆదా. జీవామృతం & బీజామృతం భూమి ఆరోగ్యాన్ని పెంచుతాయి.
+• డ్రిప్ ఇరిగేషన్: 50% నీటి ఆదా + మిర్చి, మామిడి, టమాటా, అరటి & ఆయిల్ పామ్‌లో అధిక దిగుబడి.`,
+    hi:`💧 मिट्टी जांच, प्राकृतिक खेती, ड्रिप और बागवानी:
+• मृदा जांच से 15–20% खाद खर्च बचता है। जीवामृत और बीजामृत मिट्टी को उपजाऊ बनाते हैं।
+• ड्रिप सिंचाई से 40–60% पानी की बचत और मिर्च, आम, टमाटर व ऑयल पाम में ज्यादा पैदावार।`
+  },
+  {
+    keys:/msp|price|rate|mandi|enam|e-nam|buyer|sell|cold storage|grading|ధర|మండి|మార్కెట్|भाव|मंडी|खरीदार/i,
+    en:`📊 Real 2026–27 MSP Rates & Direct Selling:
+• Kharif 2026–27 MSP: Paddy ₹2,441 (Gr-A ₹2,461) · Cotton Long ₹8,667 · Groundnut ₹7,517 · Maize ₹2,410 · Tur ₹8,450 · Moong ₹8,780 · Urad ₹8,200 · Sunflower ₹8,343 /qtl.
+• Spice Mandis: Turmeric ₹17,325–₹19,595 · Guntur Chilli ₹14,000–₹18,500 /qtl.
+• Use "Crops & Buyers" tab to contact wholesale buyers directly on Google Search, Maps & Gmail.`,
+    te:`📊 2026–27 MSP & మండి ధరలు:
+• వరి ₹2,441 (గ్రేడ్-A ₹2,461) · పత్తి ₹8,667 · వేరుశనగ ₹7,517 · మొక్కజొన్న ₹2,410 · కంది ₹8,450 · పసుపు ₹17,325–₹19,595 · గుంటూరు మిర్చి ₹14,000–₹18,500 /క్వింటాల్.`,
+    hi:`📊 2026–27 MSP और मंडी भाव:
+• धान ₹2,441 (ग्रेड-A ₹2,461) · कपास ₹8,667 · मूंगफली ₹7,517 · मक्का ₹2,410 · अरहर ₹8,450 · हल्दी ₹17,325–₹19,595 · मिर्च ₹14,000–₹18,500 /क्विंटल।`
+  },
+  {
+    keys:/drone|weather|rain|spray|wind|heat|importance|why|gdp|rural|helpline|phone|డ్రోన్|వాతావరణం|హెల్ప్‌లైన్|ड्रोन|मौसम|हेल्पलाइन/i,
+    en:`🚁 Smart Farming, Spray Weather Rules & Official Helplines:
+• Agri-Drones cover 1 acre in 7 mins with 90% less water.
+• Weather Spraying Rule: Never spray when rain chance > 50% or wind > 20 km/h; spray early morning (6–9 AM) or late afternoon (4–6 PM).
+• Toll-Free Helplines: Kisan Call Centre 1800-180-1551 · AP Rythu 155251 / 1902 · TS Rythu Bima 040-23383520 · TS MeeSeva 1800-425-1110.`,
+    te:`🚁 అగ్రి-డ్రోన్లు, స్ప్రే నియమాలు & హెల్ప్‌లైన్లు:
+• వర్షం అవకాశం 50% లేదా గాలి 20 km/h దాటితే స్ప్రే చేయవద్దు.
+• హెల్ప్‌లైన్లు: కిసాన్ కాల్ సెంటర్ 1800-180-1551 · AP 155251 / 1902 · TS 040-23383520 / 1800-425-1110.`,
+    hi:`🚁 एग्री-ड्रोन, स्प्रे नियम और किसान हेल्पलाइन:
+• बारिश > 50% या हवा > 20 km/h होने पर स्प्रे न करें।
+• हेल्पलाइन: किसान कॉल सेंटर 1800-180-1551 · AP 155251 / 1902 · TS 040-23383520 / 1800-425-1110।`
+  }
+];
+
+function getLocalAgriReply(q){
+  const matches = AGRI_KB.filter(entry => entry.keys.test(q));
+  if(matches.length) return matches.slice(0,2).map(m => m[LANG] || m.en).join('\n\n');
+  if(LANG==='te') return '🌱 AGRIGRAM AI సహాయకుడు:\n• AP పోర్టల్స్: అన్నదాత సుఖీభవ (₹20,000), ఈ-పంట, మీభూమి (155251).\n• TS పోర్టల్స్: రైతు భరోసా (₹12,000/ఎకరం), రైతు బీమా (₹5 లక్షలు), భూ భారతి.\n• 2026–27 MSP: వరి ₹2,441, పత్తి ₹8,667, వేరుశనగ ₹7,517, మొక్కజొన్న ₹2,410, కంది ₹8,450/క్వింటాల్.\n• ఏదైనా పంట లేదా పథకం పేరు అడగండి!';
+  if(LANG==='hi') return '🌱 AGRIGRAM AI सहायक:\n• AP पोर्टल: अन्नदाता सुखीभव (₹20,000), ई-पंटा, मीभूमि (155251)।\n• TS पोर्टल: रायतु भरोसा (₹12,000/एकड़), रायतु बीमा (₹5 लाख), भू भारती।\n• 2026–27 MSP: धान ₹2,441, कपास ₹8,667, मूंगफली ₹7,517, मक्का ₹2,410, अरहर ₹8,450/क्विंटल।\n• किसी भी फसल या योजना का नाम पूछें!';
+  return '🌱 AGRIGRAM AI Advisor:\n• AP Portals: Annadata Sukhibhava (₹20,000/yr), e-Panta / e-Crop, Meebhoomi, AP AGROS.\n• TS Portals: Rythu Bharosa (₹12,000/ac), Rythu Bima (₹5L), Bhu Bharati, TS Horticulture.\n• Crops & Pests: Paddy, Guntur Red Chilli, Cotton, Turmeric, Groundnut, Maize, Pulses, Mango, Tomato.\n• Ask about any crop, pest, fertilizer, weather rule, or scheme by name!';
+}
+
+function renderFormattedReply(container, text){
+  const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+  parts.forEach(part => {
+    if(part.startsWith('**') && part.endsWith('**') && part.length > 4){
+      const b = document.createElement('strong');
+      b.textContent = part.slice(2, -2);
+      container.appendChild(b);
+    }else{
+      container.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
+let _chatBusy = false, _floatBusy = false;
+function quick(t){ document.getElementById('chatinput').value = t; sendChat(); }
+
+async function sendChat(){
+  if(_chatBusy || !_SEC.allowChat()) return;
+  const input = document.getElementById('chatinput'), q = input.value.trim();
+  if(!q) return;
+  _chatBusy = true;
+  const box = document.getElementById('messages');
+  const u = document.createElement('div'); u.className = 'msg me'; u.textContent = q; box.appendChild(u);
+  input.value = ''; box.scrollTop = box.scrollHeight;
+
+  const wait = document.createElement('div'); wait.className = 'msg';
+  wait.innerHTML = '<small>AGRIGRAM AI</small><span class="typing-dots"><i></i><i></i><i></i></span>';
+  box.appendChild(wait); box.scrollTop = box.scrollHeight;
+
+  try{
+    const live = await callGeminiAgri(q);
+    wait.innerHTML = '<small>AGRIGRAM AI</small>';
+    renderFormattedReply(wait, live || getLocalAgriReply(q));
+  }catch(e){
+    wait.innerHTML = '<small>AGRIGRAM AI</small>';
+    renderFormattedReply(wait, getLocalAgriReply(q));
+  }finally{
+    box.scrollTop = box.scrollHeight;
+    _chatBusy = false;
+  }
+}
+
+function toggleChat(force){
+  const w = document.getElementById('chatWidget');
+  const open = typeof force === 'boolean' ? force : !w.classList.contains('open');
+  w.classList.toggle('open', open);
+  if(open) setTimeout(() => document.getElementById('floatInput').focus(), 60);
+}
+
+async function sendFloat(text){
+  if(_floatBusy || !_SEC.allowChat()) return;
+  const input = document.getElementById('floatInput'), q = (text || input.value).trim();
+  if(!q) return;
+  _floatBusy = true;
+  const box = document.getElementById('floatMessages');
+  const u = document.createElement('div'); u.className = 'usermsg'; u.textContent = q; box.appendChild(u);
+  input.value = ''; box.scrollTop = box.scrollHeight;
+
+  const b = document.createElement('div'); b.className = 'botmsg';
+  b.innerHTML = '<span class="typing-dots"><i></i><i></i><i></i></span>';
+  box.appendChild(b); box.scrollTop = box.scrollHeight;
+
+  try{
+    const live = await callGeminiAgri(q);
+    b.textContent = '';
+    renderFormattedReply(b, live || getLocalAgriReply(q));
+  }catch(e){
+    b.textContent = '';
+    renderFormattedReply(b, getLocalAgriReply(q));
+  }finally{
+    box.scrollTop = box.scrollHeight;
+    _floatBusy = false;
+  }
+}
+
+/* ================= SAFE INITIALIZATION ================= */
+renderHomeVisuals();
+renderPortals();
+renderVillageHub();
+populateDistricts(false);
+renderMSPTable();
+renderMarketplace();
+setLang(LANG);
+loadHomeWeather('Vijayawada');
+
+(function restoreSession(){
+  try{
+    const s = JSON.parse(safeGet(sessionStorage, 'agrigramSession', 'null'));
+    if(s && s.name && s.sig && s.tok){
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('role').value = s.role || 'Farmer view';
+      document.getElementById('userAvatar').textContent = s.name.charAt(0).toUpperCase();
+    }
+  }catch(e){
+    safeDel(sessionStorage, 'agrigramSession');
+  }
+})();
+</script>
+</body>
+</html>
